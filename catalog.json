@@ -831,7 +831,7 @@
     ],
     "downloadUrl": "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6",
     "message": "Данная версия больше не работает. Установите новую версию v4.6 по кнопке ниже.",
-    "updatedAt": 1796200000000
+    "updatedAt": 1796203635544
   },
   "whatsNew": {
     "id": "wn_1796200000000",
@@ -841,5 +841,5 @@
     "active": true,
     "updatedAt": 1796200000000
   },
-  "updatedAt": 1796200000000
+  "updatedAt": 1796203635548
 }
