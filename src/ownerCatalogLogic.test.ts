@@ -41,7 +41,23 @@ import {
   resolveEffectiveAppTheme,
   resolveThemeOnSystemSchemeChange,
   cycleNextAppTheme,
-  APP_THEMES
+  APP_THEMES,
+  APP_LATEST_BUILD_VERSION,
+  APP_MIN_SUPPORTED_VERSION,
+  EQ_BANDS,
+  EQ_PRESETS,
+  clampEqGain,
+  resolveEqPresetGains,
+  detectMatchingEqPreset,
+  normalizeEqSettings,
+  computeEqHeadroomGain,
+  clampCrossfadeSeconds,
+  computeEqualPowerCrossfadeGains,
+  shouldStartCrossfade,
+  NEW_YEAR_EVENT_QUESTS,
+  computeNewYearEventProgress,
+  pickSurpriseEventTrack,
+  computeNewYearCountdown
 } from './ownerCatalogLogic';
 
 test('generateArtistId transliterates Russian artist name into clean id', () => {
@@ -589,3 +605,194 @@ test('resolveForceUpdateDownloadUrl and CARD_COLOR_PRESETS / resolveGradientRgbF
   const fallbackRgb = resolveGradientRgbFallback('unknown');
   assert.deepEqual(fallbackRgb.primary, [147, 51, 234]);
 });
+
+test('v4.6 forceUpdate blocks all versions below 4.5 while permitting 4.5 and 4.6', () => {
+  assert.equal(APP_LATEST_BUILD_VERSION, 4.6);
+  assert.equal(APP_MIN_SUPPORTED_VERSION, 4.5);
+
+  const v46Policy = {
+    active: true,
+    requiredVersion: 4.5,
+    blockedVersions: [1, 2, 3, 3.1, 4, 4.1, 4.2, 4.3, 4.4]
+  };
+
+  for (const oldVer of [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4]) {
+    assert.equal(isVersionBlockedByForceUpdate(oldVer, v46Policy), true, `Version ${oldVer} must be blocked`);
+  }
+  assert.equal(isVersionBlockedByForceUpdate(4.5, v46Policy), false, 'Version 4.5 must stay allowed');
+  assert.equal(isVersionBlockedByForceUpdate(4.6, v46Policy), false, 'Version 4.6 must be allowed');
+
+  assert.equal(
+    resolveForceUpdateDownloadUrl({
+      downloadUrl: '',
+      repoPath: 'EzzO4ka/darkmusic',
+      requiredVersion: 4.5,
+      latestVersion: 4.6
+    }),
+    'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6'
+  );
+  assert.equal(
+    resolveForceUpdateDownloadUrl({
+      downloadUrl: 'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.4',
+      requiredVersion: 4.5,
+      latestVersion: 4.6
+    }),
+    'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6'
+  );
+});
+
+test('10-band Equalizer presets, clamping, matching, and headroom compensation work accurately', () => {
+  assert.equal(EQ_BANDS.length, 10);
+  assert.ok(EQ_PRESETS.length >= 8);
+  assert.equal(clampEqGain(25), 12);
+  assert.equal(clampEqGain(-30), -12);
+  assert.equal(clampEqGain('bad'), 0);
+  assert.equal(clampEqGain(4.4), 4.5);
+
+  const bassGains = resolveEqPresetGains('bass_boost');
+  assert.equal(bassGains.length, 10);
+  assert.ok(bassGains[0] >= 7, 'Bass Boost must significantly lift 32Hz');
+  assert.equal(detectMatchingEqPreset(bassGains), 'bass_boost');
+
+  const rapGains = resolveEqPresetGains('rap');
+  assert.equal(detectMatchingEqPreset(rapGains), 'rap');
+
+  const customGains = [...bassGains];
+  customGains[4] = 3;
+  assert.equal(detectMatchingEqPreset(customGains), 'custom');
+
+  const normalized = normalizeEqSettings({ enabled: true, presetId: 'phonk' });
+  assert.equal(normalized.enabled, true);
+  assert.equal(normalized.presetId, 'phonk');
+  assert.deepEqual(normalized.gains, resolveEqPresetGains('phonk'));
+
+  // Headroom compensation prevents clipping when bass is heavily boosted
+  const flatHeadroom = computeEqHeadroomGain(resolveEqPresetGains('flat'), true);
+  const bassHeadroom = computeEqHeadroomGain(bassGains, true);
+  const disabledHeadroom = computeEqHeadroomGain(bassGains, false);
+  assert.equal(flatHeadroom, 1);
+  assert.equal(disabledHeadroom, 1);
+  assert.ok(bassHeadroom < 1 && bassHeadroom > 0.5);
+});
+
+test('Equal-power crossfade maintains constant perceived power and respects playback guards', () => {
+  assert.equal(clampCrossfadeSeconds(-5), 0);
+  assert.equal(clampCrossfadeSeconds(3), 3);
+  assert.equal(clampCrossfadeSeconds(25), 12);
+
+  const start = computeEqualPowerCrossfadeGains(0);
+  assert.equal(start.outGain, 1);
+  assert.equal(start.inGain, 0);
+
+  const mid = computeEqualPowerCrossfadeGains(0.5);
+  const midPower = mid.outGain * mid.outGain + mid.inGain * mid.inGain;
+  assert.ok(Math.abs(midPower - 1) < 1e-6, 'Equal-power crossfade midpoint sum of squares must equal 1');
+  assert.ok(mid.outGain > 0.7 && mid.inGain > 0.7);
+
+  const end = computeEqualPowerCrossfadeGains(1);
+  assert.ok(end.outGain < 1e-6);
+  assert.equal(end.inGain, 1);
+
+  // Trigger at last 3 seconds of a 180s track
+  assert.equal(
+    shouldStartCrossfade({
+      isPlaying: true,
+      isRepeat: false,
+      isCrossfading: false,
+      crossfadeSeconds: 3,
+      currentTime: 177.2,
+      duration: 180
+    }),
+    true
+  );
+  // Do NOT trigger early
+  assert.equal(
+    shouldStartCrossfade({
+      isPlaying: true,
+      isRepeat: false,
+      isCrossfading: false,
+      crossfadeSeconds: 3,
+      currentTime: 170,
+      duration: 180
+    }),
+    false
+  );
+  // Do NOT trigger when repeat is ON, crossfade is 0, already crossfading, or track too short
+  assert.equal(
+    shouldStartCrossfade({
+      isPlaying: true,
+      isRepeat: true,
+      isCrossfading: false,
+      crossfadeSeconds: 3,
+      currentTime: 178,
+      duration: 180
+    }),
+    false
+  );
+  assert.equal(
+    shouldStartCrossfade({
+      isPlaying: true,
+      isRepeat: false,
+      isCrossfading: false,
+      crossfadeSeconds: 0,
+      currentTime: 178,
+      duration: 180
+    }),
+    false
+  );
+  assert.equal(
+    shouldStartCrossfade({
+      isPlaying: true,
+      isRepeat: false,
+      isCrossfading: false,
+      crossfadeSeconds: 6,
+      currentTime: 4,
+      duration: 6.5
+    }),
+    false
+  );
+});
+
+test('New Year Event computes quests, listener ranks, surprise track avoidance, and countdown', () => {
+  assert.equal(NEW_YEAR_EVENT_QUESTS.length, 5);
+
+  const initial = computeNewYearEventProgress({});
+  assert.equal(initial.completedCount, 0);
+  assert.equal(initial.percent, 0);
+  assert.equal(initial.rankTitle, 'Гость вечера');
+
+  const mid = computeNewYearEventProgress({
+    listenedTrackIds: ['t1', 't2', 't3'],
+    likedCount: 1,
+    giftsOpened: 1,
+    soundTuned: false,
+    usedNewYearTheme: false
+  });
+  assert.equal(mid.completedCount, 3);
+  assert.equal(mid.rankTitle, 'Резидент Новогодней ночи');
+
+  const full = computeNewYearEventProgress({
+    listenedTrackIds: ['t1', 't2', 't3'],
+    likedCount: 2,
+    giftsOpened: 3,
+    soundTuned: true,
+    usedNewYearTheme: true
+  });
+  assert.equal(full.completedCount, 5);
+  assert.equal(full.percent, 100);
+  assert.equal(full.rankTitle, 'Легенда Dark Music');
+
+  const tracks = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  const picked = pickSurpriseEventTrack(tracks, ['a', 'b'], () => 0.1);
+  assert.equal(picked?.id, 'c');
+
+  const decCountdown = computeNewYearCountdown(new Date(2026, 11, 20, 12, 0, 0).getTime());
+  assert.equal(decCountdown.targetYear, 2027);
+  assert.equal(decCountdown.isNewYearWeek, false);
+  assert.ok(decCountdown.days >= 11);
+
+  const janFestive = computeNewYearCountdown(new Date(2027, 0, 2, 10, 0, 0).getTime());
+  assert.equal(janFestive.isNewYearWeek, true);
+  assert.equal(janFestive.targetYear, 2027);
+});
+

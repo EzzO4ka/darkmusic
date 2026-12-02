@@ -1051,13 +1051,21 @@ export function resolveFullscreenPlayerBackdropUrl(params: {
   return '';
 }
 
+export const APP_LATEST_BUILD_VERSION = 4.6;
+export const APP_MIN_SUPPORTED_VERSION = 4.5;
+
 export function resolveForceUpdateDownloadUrl(params: {
   downloadUrl?: string | null;
   repoPath?: string | null;
   requiredVersion?: number | null;
+  latestVersion?: number | null;
 }): string {
   const cleanRepo = String(params.repoPath || 'EzzO4ka/darkmusic').replace(/^\/+|\/+$/g, '') || 'EzzO4ka/darkmusic';
-  const targetVer = Math.max(Number(params.requiredVersion) || 4.5, 4.5);
+  const targetVer = Math.max(
+    Number(params.latestVersion) || 0,
+    Number(params.requiredVersion) || APP_MIN_SUPPORTED_VERSION,
+    APP_MIN_SUPPORTED_VERSION
+  );
   const raw = String(params.downloadUrl || '').trim();
   if (/^https?:\/\//i.test(raw)) {
     if (targetVer >= 4.5 && /v\.4\.[0-4]\b/i.test(raw)) {
@@ -1243,3 +1251,389 @@ export function cycleNextAppTheme(currentTheme: AppThemeId): AppThemeId {
   if (currentTheme === 'newyear') return 'light';
   return 'dark';
 }
+
+// =========================================================================
+// v4.6 — ADVANCED 10-BAND EQUALIZER LOGIC
+// =========================================================================
+
+export interface EqBandDescriptor {
+  freq: number;
+  label: string;
+  filterType: 'lowshelf' | 'peaking' | 'highshelf';
+}
+
+export const EQ_BANDS: EqBandDescriptor[] = [
+  { freq: 32, label: '32 Гц', filterType: 'lowshelf' },
+  { freq: 64, label: '64 Гц', filterType: 'peaking' },
+  { freq: 125, label: '125 Гц', filterType: 'peaking' },
+  { freq: 250, label: '250 Гц', filterType: 'peaking' },
+  { freq: 500, label: '500 Гц', filterType: 'peaking' },
+  { freq: 1000, label: '1 кГц', filterType: 'peaking' },
+  { freq: 2000, label: '2 кГц', filterType: 'peaking' },
+  { freq: 4000, label: '4 кГц', filterType: 'peaking' },
+  { freq: 8000, label: '8 кГц', filterType: 'peaking' },
+  { freq: 16000, label: '16 кГц', filterType: 'highshelf' }
+];
+
+export type EqPresetId =
+  | 'flat'
+  | 'bass_boost'
+  | 'rap'
+  | 'phonk'
+  | 'club'
+  | 'vocal'
+  | 'rock'
+  | 'night'
+  | 'custom';
+
+export interface EqPresetDescriptor {
+  id: Exclude<EqPresetId, 'custom'>;
+  label: string;
+  shortDesc: string;
+  gains: number[];
+}
+
+export const EQ_PRESETS: EqPresetDescriptor[] = [
+  {
+    id: 'flat',
+    label: 'По умолчанию',
+    shortDesc: 'Ровный студийный звук',
+    gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  {
+    id: 'bass_boost',
+    label: 'Сильные басы',
+    shortDesc: 'Глубокий саб-бас и удар кика',
+    gains: [8, 7, 5, 2, 0, 0, 1, 2, 2, 1]
+  },
+  {
+    id: 'rap',
+    label: 'Рэп / Хип-хоп',
+    shortDesc: 'Плотный низ и чёткая читка',
+    gains: [6, 5, 3, 0, -1, 1, 3, 2, 3, 4]
+  },
+  {
+    id: 'phonk',
+    label: 'Фонк / Dark Bass',
+    shortDesc: 'Максимальный 808 и яркие хай-хэты',
+    gains: [9, 7, 4, -1, -2, 0, 2, 4, 5, 3]
+  },
+  {
+    id: 'club',
+    label: 'Клуб / Электро',
+    shortDesc: 'Энергичный бас и широкие верха',
+    gains: [5, 4, 2, 0, 1, 2, 3, 4, 4, 3]
+  },
+  {
+    id: 'vocal',
+    label: 'Вокал / Речь',
+    shortDesc: 'Выразительный голос на переднем плане',
+    gains: [-2, -1, 0, 2, 4, 5, 4, 2, 0, -1]
+  },
+  {
+    id: 'rock',
+    label: 'Рок / Драйв',
+    shortDesc: 'Панч гитар и звон тарелок',
+    gains: [4, 3, 1, -1, -1, 1, 3, 4, 4, 3]
+  },
+  {
+    id: 'night',
+    label: 'Ночной',
+    shortDesc: 'Мягкий комфортный звук на тихой громкости',
+    gains: [2, 1, 0, -1, 0, 0, -1, -2, -3, -4]
+  }
+];
+
+export interface EqSettingsState {
+  enabled: boolean;
+  presetId: EqPresetId;
+  gains: number[];
+}
+
+export function clampEqGain(db: unknown): number {
+  const num = Number(db);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(-12, Math.min(12, Math.round(num * 2) / 2));
+}
+
+export function resolveEqPresetGains(presetId: string): number[] {
+  const found = EQ_PRESETS.find((p) => p.id === presetId);
+  return found ? [...found.gains] : new Array(EQ_BANDS.length).fill(0);
+}
+
+export function detectMatchingEqPreset(gains: number[]): EqPresetId {
+  if (!Array.isArray(gains) || gains.length !== EQ_BANDS.length) return 'custom';
+  for (const preset of EQ_PRESETS) {
+    const matches = preset.gains.every((val, idx) => Math.abs(val - clampEqGain(gains[idx])) < 0.01);
+    if (matches) return preset.id;
+  }
+  return 'custom';
+}
+
+export function normalizeEqSettings(raw: unknown): EqSettingsState {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const enabled = Boolean(obj.enabled);
+  const rawGains = Array.isArray(obj.gains) ? obj.gains : null;
+  let gains: number[];
+  if (rawGains && rawGains.length === EQ_BANDS.length) {
+    gains = rawGains.map((g) => clampEqGain(g));
+  } else if (typeof obj.presetId === 'string' && obj.presetId !== 'custom') {
+    gains = resolveEqPresetGains(obj.presetId);
+  } else {
+    gains = new Array(EQ_BANDS.length).fill(0);
+  }
+  const presetId = detectMatchingEqPreset(gains);
+  return { enabled, presetId, gains };
+}
+
+export function computeEqHeadroomGain(gains: number[], enabled: boolean): number {
+  if (!enabled || !Array.isArray(gains) || gains.length === 0) return 1;
+  const maxBoostDb = Math.max(0, ...gains.map((g) => clampEqGain(g)));
+  if (maxBoostDb <= 2) return 1;
+  // Gentle attenuation to prevent clipping when boosting bass/bands heavily
+  const cutDb = Math.min(5.5, (maxBoostDb - 2) * 0.45);
+  return Number(Math.pow(10, -cutDb / 20).toFixed(4));
+}
+
+// =========================================================================
+// v4.6 — EQUAL-POWER CROSSFADE LOGIC
+// =========================================================================
+
+export const CROSSFADE_MIN_SECONDS = 0;
+export const CROSSFADE_MAX_SECONDS = 12;
+export const CROSSFADE_DEFAULT_SECONDS = 3;
+
+export function clampCrossfadeSeconds(seconds: unknown): number {
+  const num = Number(seconds);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(CROSSFADE_MIN_SECONDS, Math.min(CROSSFADE_MAX_SECONDS, Math.round(num)));
+}
+
+export function computeEqualPowerCrossfadeGains(progress01: number): {
+  outGain: number;
+  inGain: number;
+} {
+  const t = Math.max(0, Math.min(1, Number.isFinite(progress01) ? progress01 : 0));
+  const outGain = Math.cos(t * Math.PI * 0.5);
+  const inGain = Math.sin(t * Math.PI * 0.5);
+  return {
+    outGain: Math.max(0, Math.min(1, outGain)),
+    inGain: Math.max(0, Math.min(1, inGain))
+  };
+}
+
+export function shouldStartCrossfade(params: {
+  isPlaying: boolean;
+  isRepeat: boolean;
+  isCrossfading: boolean;
+  crossfadeSeconds: number;
+  currentTime: number;
+  duration: number;
+}): boolean {
+  const cfSec = clampCrossfadeSeconds(params.crossfadeSeconds);
+  if (!params.isPlaying || params.isRepeat || params.isCrossfading || cfSec <= 0) {
+    return false;
+  }
+  const dur = Number(params.duration);
+  const cur = Number(params.currentTime);
+  if (!Number.isFinite(dur) || !Number.isFinite(cur) || dur <= 0 || cur < 0.5) {
+    return false;
+  }
+  if (dur <= cfSec + 1.5) {
+    return false;
+  }
+  const remaining = dur - cur;
+  return remaining <= cfSec && remaining > 0.15;
+}
+
+// =========================================================================
+// v4.6 — NEW YEAR EVENT («НОВОГОДНИЙ ДРОП DARK MUSIC») LOGIC
+// =========================================================================
+
+export interface NewYearQuestDefinition {
+  id: 'listen_3' | 'like_1' | 'open_gift' | 'tune_sound' | 'try_ny_theme';
+  title: string;
+  description: string;
+  target: number;
+  points: number;
+  actionType: 'play' | 'like' | 'gift' | 'settings' | 'theme';
+}
+
+export const NEW_YEAR_EVENT_QUESTS: NewYearQuestDefinition[] = [
+  {
+    id: 'listen_3',
+    title: 'Новогодний марафон',
+    description: 'Включи 3 трека в Dark Music',
+    target: 3,
+    points: 30,
+    actionType: 'play'
+  },
+  {
+    id: 'like_1',
+    title: 'Трек в праздничный топ',
+    description: 'Поставь лайк любимому треку',
+    target: 1,
+    points: 20,
+    actionType: 'like'
+  },
+  {
+    id: 'open_gift',
+    title: 'Снежный дроп-сюрприз',
+    description: 'Открой «Новогодний трек-подарок»',
+    target: 1,
+    points: 25,
+    actionType: 'gift'
+  },
+  {
+    id: 'tune_sound',
+    title: 'Студийный саунд',
+    description: 'Включи эквалайзер или плавный переход в Настройках',
+    target: 1,
+    points: 25,
+    actionType: 'settings'
+  },
+  {
+    id: 'try_ny_theme',
+    title: 'Зимняя атмосфера',
+    description: 'Активируй Новогоднюю тему оформления',
+    target: 1,
+    points: 20,
+    actionType: 'theme'
+  }
+];
+
+export interface NewYearEventProgressState {
+  listenedTrackIds: string[];
+  likedCount: number;
+  giftsOpened: number;
+  soundTuned: boolean;
+  usedNewYearTheme: boolean;
+  lastGiftTrackId?: string;
+}
+
+export interface NewYearEventSummary {
+  completedCount: number;
+  totalQuests: number;
+  points: number;
+  maxPoints: number;
+  percent: number;
+  rankTitle: string;
+  rankSubtitle: string;
+  quests: Array<NewYearQuestDefinition & { current: number; completed: boolean }>;
+}
+
+export function computeNewYearEventProgress(state: Partial<NewYearEventProgressState>): NewYearEventSummary {
+  const listened = Array.isArray(state.listenedTrackIds) ? Array.from(new Set(state.listenedTrackIds.filter(Boolean))).length : 0;
+  const liked = Math.max(0, Number(state.likedCount) || 0);
+  const gifts = Math.max(0, Number(state.giftsOpened) || 0);
+  const soundTuned = Boolean(state.soundTuned);
+  const usedNyTheme = Boolean(state.usedNewYearTheme);
+
+  const progressMap: Record<NewYearQuestDefinition['id'], number> = {
+    listen_3: Math.min(3, listened),
+    like_1: Math.min(1, liked),
+    open_gift: Math.min(1, gifts),
+    tune_sound: soundTuned ? 1 : 0,
+    try_ny_theme: usedNyTheme ? 1 : 0
+  };
+
+  let completedCount = 0;
+  let points = 0;
+  let maxPoints = 0;
+
+  const quests = NEW_YEAR_EVENT_QUESTS.map((q) => {
+    const current = progressMap[q.id] || 0;
+    const completed = current >= q.target;
+    maxPoints += q.points;
+    if (completed) {
+      completedCount += 1;
+      points += q.points;
+    }
+    return { ...q, current, completed };
+  });
+
+  const percent = maxPoints > 0 ? Math.round((points / maxPoints) * 100) : 0;
+  let rankTitle = 'Гость вечера';
+  let rankSubtitle = 'Начни ивент — открывай подарки и слушай треки';
+  if (completedCount >= 5) {
+    rankTitle = 'Легенда Dark Music';
+    rankSubtitle = 'Все новогодние задания пройдены — ты главный на танцполе!';
+  } else if (completedCount >= 3) {
+    rankTitle = 'Резидент Новогодней ночи';
+    rankSubtitle = 'Осталось совсем чуть-чуть до статуса Легенды';
+  } else if (completedCount >= 1) {
+    rankTitle = 'Зимний битмейкер';
+    rankSubtitle = 'Отличный старт! Продолжай собирать снежинки';
+  }
+
+  return {
+    completedCount,
+    totalQuests: NEW_YEAR_EVENT_QUESTS.length,
+    points,
+    maxPoints,
+    percent,
+    rankTitle,
+    rankSubtitle,
+    quests
+  };
+}
+
+export function pickSurpriseEventTrack<T extends { id: string }>(
+  tracks: T[],
+  recentIds: string[] = [],
+  rng: () => number = Math.random
+): T | null {
+  if (!Array.isArray(tracks) || tracks.length === 0) return null;
+  if (tracks.length === 1) return tracks[0];
+  const recentSet = new Set(recentIds.filter(Boolean));
+  const freshPool = tracks.filter((t) => !recentSet.has(t.id));
+  const pool = freshPool.length > 0 ? freshPool : tracks;
+  const idx = Math.floor(Math.max(0, Math.min(0.999999, rng())) * pool.length);
+  return pool[idx] || pool[0];
+}
+
+export function computeNewYearCountdown(nowMs: number): {
+  targetYear: number;
+  isNewYearWeek: boolean;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  label: string;
+} {
+  const now = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0 = Jan
+  const day = now.getDate();
+
+  if (month === 0 && day <= 7) {
+    return {
+      targetYear: year,
+      isNewYearWeek: true,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      label: `С Новым ${year} годом! Ивент активен`
+    };
+  }
+
+  const targetYear = year + 1;
+  const targetMs = new Date(targetYear, 0, 1, 0, 0, 0, 0).getTime();
+  const diffSec = Math.max(0, Math.floor((targetMs - now.getTime()) / 1000));
+  const days = Math.floor(diffSec / 86400);
+  const hours = Math.floor((diffSec % 86400) / 3600);
+  const minutes = Math.floor((diffSec % 3600) / 60);
+  const seconds = diffSec % 60;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  return {
+    targetYear,
+    isNewYearWeek: false,
+    days,
+    hours,
+    minutes,
+    seconds,
+    label: `До ${targetYear}: ${days}д ${pad2(hours)}ч ${pad2(minutes)}м`
+  };
+}
+

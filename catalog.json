@@ -226,16 +226,6 @@
   ],
   "customAlbums": [
     {
-      "id": "alb_1795722936102",
-      "title": "Прибрать НАБУ",
-      "artistId": "mc_tymashenka",
-      "type": "АЛЬБОМ",
-      "year": 2026,
-      "coverFile": "covers/alb_release_1795722858500.jpg",
-      "gradient": "from-amber-600 via-orange-950 to-zinc-950",
-      "isExplicit": true
-    },
-    {
       "id": "alb_1795088364552",
       "title": "Христианская душа",
       "artistId": "mc_ms_evvlampiya",
@@ -343,17 +333,32 @@
   ],
   "customTracks": [
     {
-      "year": 2026,
-      "title": "МАМА ПАПА",
-      "isExplicit": true,
-      "duration": "2:55",
-      "albumId": "",
+      "id": "trk_1795132716658",
+      "title": "Наш самолёт",
+      "artistId": "art_aleksandr_pistoletov_1795132365908",
+      "featArtistId": "",
+      "albumId": "alb_1795132716658",
+      "filePath": "tracks/pistoletov/Александр_Пистолетов_Наш_самолёт.mp3",
+      "coverFile": "",
+      "duration": "4:15",
+      "year": 2016,
       "isNew": false,
-      "id": "trk_1792597878782",
-      "artistId": "mc_ezdit",
-      "coverFile": "covers/alb_mamapapa.jpg",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
-      "createdAt": 1792597878782
+      "isExplicit": false,
+      "createdAt": 1795132716658
+    },
+    {
+      "id": "trk_1795132626451",
+      "title": "Новый пират",
+      "artistId": "art_aleksandr_pistoletov_1795132365908",
+      "featArtistId": "",
+      "albumId": "alb_1795132626449",
+      "filePath": "tracks/pistoletov/Александр_Пистолетов_ПИРАТ__ФУЛЛ_ВЕРСИЯ.mp3",
+      "coverFile": "",
+      "duration": "3:40",
+      "year": 2010,
+      "isNew": false,
+      "isExplicit": false,
+      "createdAt": 1795132626451
     },
     {
       "id": "trk_1795088733117",
@@ -370,19 +375,6 @@
       "createdAt": 1795088733118
     },
     {
-      "id": "trk_1795722959297",
-      "title": "Прибрать НАБУ",
-      "artistId": "mc_tymashenka",
-      "albumId": "alb_1795722936102",
-      "filePath": "tracks/mc_tymashenka/Прибрать НАБУ Юля Тимошенко.mp3",
-      "coverFile": "",
-      "duration": "2:28",
-      "year": 2026,
-      "isNew": true,
-      "isExplicit": true,
-      "createdAt": 1795722959297
-    },
-    {
       "id": "trk_1793566754812",
       "title": "Лирика Житухи",
       "artistId": "mc_ezdit",
@@ -395,47 +387,6 @@
       "isNew": false,
       "isExplicit": true,
       "createdAt": 1793566754812
-    },
-    {
-      "id": "trk_1795132716658",
-      "title": "Наш самолёт",
-      "artistId": "art_aleksandr_pistoletov_1795132365908",
-      "featArtistId": "",
-      "albumId": "alb_1795132716658",
-      "filePath": "tracks/pistoletov/Александр_Пистолетов_Наш_самолёт.mp3",
-      "coverFile": "",
-      "duration": "4:15",
-      "year": 2016,
-      "isNew": false,
-      "isExplicit": false,
-      "createdAt": 1795132716658
-    },
-    {
-      "id": "trk_1792613045145",
-      "title": "Я",
-      "albumId": "",
-      "year": 2024,
-      "isExplicit": true,
-      "duration": "1:24",
-      "isNew": false,
-      "filePath": "tracks/mc_geich/Геич - Я.mp3",
-      "coverFile": "covers/alb_ya.JPG",
-      "artistId": "mc_geich",
-      "createdAt": 1792613045145
-    },
-    {
-      "id": "trk_1795132626451",
-      "title": "Новый пират",
-      "artistId": "art_aleksandr_pistoletov_1795132365908",
-      "featArtistId": "",
-      "albumId": "alb_1795132626449",
-      "filePath": "tracks/pistoletov/Александр_Пистолетов_ПИРАТ__ФУЛЛ_ВЕРСИЯ.mp3",
-      "coverFile": "",
-      "duration": "3:40",
-      "year": 2010,
-      "isNew": false,
-      "isExplicit": false,
-      "createdAt": 1795132626451
     },
     {
       "id": "trk_1794872432327",
@@ -476,6 +427,19 @@
       "isNew": true,
       "isExplicit": true,
       "createdAt": 1794062482768
+    },
+    {
+      "id": "trk_1792613045145",
+      "title": "Я",
+      "albumId": "",
+      "year": 2024,
+      "isExplicit": true,
+      "duration": "1:24",
+      "isNew": false,
+      "filePath": "tracks/mc_geich/Геич - Я.mp3",
+      "coverFile": "covers/alb_ya.JPG",
+      "artistId": "mc_geich",
+      "createdAt": 1792613045145
     },
     {
       "isNew": false,
@@ -699,6 +663,19 @@
       "title": "Кто в говнище"
     },
     {
+      "year": 2026,
+      "title": "МАМА ПАПА",
+      "isExplicit": true,
+      "duration": "2:55",
+      "albumId": "",
+      "isNew": false,
+      "id": "trk_1792597878782",
+      "artistId": "mc_ezdit",
+      "coverFile": "covers/alb_mamapapa.jpg",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
+      "createdAt": 1792597878782
+    },
+    {
       "title": "Шляпка гриба",
       "filePath": "tracks/mc_makaka/МС Макака - Шляпка гриба.mp3",
       "createdAt": 1792612000839,
@@ -817,12 +794,12 @@
     "MCTEST"
   ],
   "systemPushBroadcast": {
-    "id": "",
+    "id": "push_1795211137132",
     "title": "🎵 Новый релиз!",
     "message": "МС ЕВЛАМПИЯ – Христианская душа",
     "imageFile": "logo.png",
-    "active": false,
-    "createdAt": 1795427251268
+    "active": true,
+    "createdAt": 1795211137132
   },
   "tempBroadcast": {
     "id": "",
@@ -852,17 +829,17 @@
       4.3,
       4.4
     ],
-    "downloadUrl": "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5",
-    "message": "Данная версия больше не работает. Установите новую версию v4.5 по кнопке ниже.",
-    "updatedAt": 1795211200000
+    "downloadUrl": "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6",
+    "message": "Данная версия больше не работает. Установите новую версию v4.6 по кнопке ниже.",
+    "updatedAt": 1796200000000
   },
   "whatsNew": {
-    "id": "wn_1795211200000",
-    "title": "Что нового в v4.5?",
-    "content": "🎄 НОВАЯ ВЕРСИЯ DARK MUSIC v4.5!\n• Добавлена Новогодняя тема («Зимняя сказка»): глубокая хвойная ночь, тёплое золото огней, праздничная гирлянда наверху приложения и лёгкие падающие снежинки.\n• Заблокированы устаревшие версии ниже 4.5 для стабильной работы каталога.\n• Исправлены ползунки плеера, загрузка на мобильных сетях и отображение блоков в панели владельца.\n• Все 6 тем оформления (включая GTA VI • Vice City, Чёрную с мягким белым контуром и Новогоднюю) доступны в один клик.",
-    "version": 4.5,
+    "id": "wn_1796200000000",
+    "title": "Что нового в v4.6?",
+    "content": "🎄 НОВАЯ ВЕРСИЯ DARK MUSIC v4.6!\n• Новогодний ивент «Новогодний Дроп Dark Music»: таймер до Нового года, треки-подарки от лейбла и музыкальные задания со статусами слушателя.\n• Обновлён главный блок Dark Music: простое включение и выключение музыки.\n• Новая кнопка «Настройки»: расширенный 10-полосный эквалайзер (Сильные басы, Рэп, Фонк, Клуб, Вокал, Рок, Ночной + ручная настройка), плавный переход между треками (Crossfade с ползунком) и информация о версии приложения.\n• Заблокированы устаревшие версии ниже 4.5.",
+    "version": 4.6,
     "active": true,
-    "updatedAt": 1795211200000
+    "updatedAt": 1796200000000
   },
-  "updatedAt": 1795726244479
+  "updatedAt": 1796200000000
 }

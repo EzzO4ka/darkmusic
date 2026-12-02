@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- Dark Music v4.5 -->
+<!-- Dark Music v4.6 -->
 <html lang="ru"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="app-version" content="4.5">
+    <meta name="app-version" content="4.6">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="Dark Music - Music App">
     <meta property="og:title" content="Dark Music - Music App">
@@ -1952,6 +1952,398 @@
         body[data-theme="mono"] #myWaveBeatCanvas {
             opacity: 0.78;
         }
+
+        /* ========================================================================= */
+        /* v4.6 — НАСТРОЙКИ (ЭКВАЛАЙЗЕР, ПЛАВНЫЙ ПЕРЕХОД, ИНФО) И НОВОГОДНИЙ ИВЕНТ   */
+        /* ========================================================================= */
+        .dm-switch-btn {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #27272a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .dm-switch-btn[aria-checked="true"] {
+            background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+            border-color: rgba(216, 180, 254, 0.55);
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+        }
+        .dm-switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dm-switch-btn[aria-checked="true"] .dm-switch-knob {
+            transform: translateX(20px);
+        }
+
+        /* Сетка 10-полосного эквалайзера */
+        .dm-eq-presets-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .dm-eq-preset-btn {
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(24, 24, 27, 0.9);
+            border: 1px solid rgba(63, 63, 70, 0.75);
+            color: #d4d4d8;
+            transition: all 0.16s ease;
+            cursor: pointer;
+        }
+        .dm-eq-preset-btn:hover {
+            border-color: rgba(168, 85, 247, 0.55);
+            color: #ffffff;
+        }
+        .dm-eq-preset-btn.active {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.95), rgba(192, 38, 211, 0.9));
+            border-color: rgba(233, 213, 255, 0.65);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(147, 51, 234, 0.35);
+        }
+        .dm-eq-curve-box {
+            width: 100%;
+            height: 68px;
+            border-radius: 14px;
+            background: rgba(9, 9, 11, 0.75);
+            border: 1px solid rgba(63, 63, 70, 0.55);
+            overflow: hidden;
+            position: relative;
+        }
+        .dm-eq-curve-box canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .dm-eq-bands-scroll {
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .dm-eq-bands-grid {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(46px, 1fr));
+            gap: 6px;
+            min-width: 486px;
+        }
+        .dm-eq-band-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 3px;
+            border-radius: 12px;
+            background: rgba(24, 24, 27, 0.65);
+            border: 1px solid rgba(63, 63, 70, 0.45);
+        }
+        .dm-eq-db-label {
+            font-size: 10px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #d8b4fe;
+            min-height: 14px;
+            line-height: 14px;
+        }
+        .dm-eq-slider-slot {
+            position: relative;
+            width: 32px;
+            height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dm-eq-vslider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 104px;
+            height: 22px;
+            background: transparent;
+            transform: rotate(-90deg);
+            cursor: pointer;
+            margin: 0;
+            padding: 0;
+            --eq-pct: 50%;
+        }
+        .dm-eq-vslider:focus {
+            outline: none;
+        }
+        .dm-eq-vslider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(
+                to right,
+                #a855f7 0%,
+                #d946ef var(--eq-pct, 50%),
+                rgba(82, 82, 91, 0.65) var(--eq-pct, 50%),
+                rgba(82, 82, 91, 0.65) 100%
+            );
+        }
+        .dm-eq-vslider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 2px solid #a855f7;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.65);
+            margin-top: -5px;
+        }
+        .dm-eq-vslider::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(82, 82, 91, 0.65);
+        }
+        .dm-eq-vslider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 2px solid #a855f7;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.65);
+        }
+        .dm-eq-freq-label {
+            font-size: 9px;
+            font-weight: 800;
+            color: #a1a1aa;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+        .dm-eq-disabled-area {
+            opacity: 0.48;
+            transition: opacity 0.2s ease;
+        }
+        .dm-cf-chip {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(24, 24, 27, 0.9);
+            border: 1px solid rgba(63, 63, 70, 0.7);
+            color: #d4d4d8;
+            transition: all 0.16s ease;
+            cursor: pointer;
+        }
+        .dm-cf-chip.active {
+            background: rgba(147, 51, 234, 0.34) !important;
+            border-color: rgba(192, 132, 252, 0.85) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.25);
+        }
+
+        /* Карточка Новогоднего ивента на Главной */
+        #nyEventHomeCard {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.18) 0%, transparent 48%),
+                radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.18) 0%, transparent 52%),
+                linear-gradient(135deg, rgba(6, 26, 34, 0.96) 0%, rgba(15, 23, 42, 0.95) 55%, rgba(44, 10, 32, 0.92) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.34);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .ny-event-progress-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .ny-event-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fbbf24 0%, #38bdf8 55%, #f472b6 100%);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ny-quest-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 13px;
+            border-radius: 16px;
+            background: rgba(24, 24, 27, 0.85);
+            border: 1px solid rgba(63, 63, 70, 0.65);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .ny-quest-card.completed {
+            background: rgba(6, 78, 59, 0.28);
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        /* Адаптация Настроек и Новогоднего ивента под все темы (особенно Светлую и Моно) */
+        body[data-theme="light"] .dm-switch-btn {
+            background: #cbd5e1;
+            border-color: rgba(15, 23, 42, 0.15);
+        }
+        body[data-theme="light"] .dm-switch-btn[aria-checked="true"] {
+            background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+            border-color: rgba(126, 34, 206, 0.65);
+        }
+        body[data-theme="light"] .dm-eq-preset-btn,
+        body[data-theme="light"] .dm-cf-chip {
+            background: #f1f5f9;
+            border-color: rgba(15, 23, 42, 0.14);
+            color: #334155;
+        }
+        body[data-theme="light"] .dm-eq-preset-btn.active {
+            background: linear-gradient(135deg, #7e22ce, #c026d3);
+            border-color: #7e22ce;
+            color: #ffffff !important;
+        }
+        body[data-theme="light"] .dm-cf-chip.active {
+            background: rgba(147, 51, 234, 0.14);
+            border-color: rgba(126, 34, 206, 0.55);
+            color: #6b21a8 !important;
+        }
+        body[data-theme="light"] .dm-eq-curve-box {
+            background: #f8fafc;
+            border-color: rgba(15, 23, 42, 0.12);
+        }
+        body[data-theme="light"] .dm-eq-band-col {
+            background: #f1f5f9;
+            border-color: rgba(15, 23, 42, 0.1);
+        }
+        body[data-theme="light"] .dm-eq-db-label {
+            color: #7e22ce;
+        }
+        body[data-theme="light"] .dm-eq-freq-label {
+            color: #475569;
+        }
+        body[data-theme="light"] #nyEventHomeCard {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.22) 0%, transparent 48%),
+                radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.2) 0%, transparent 52%),
+                linear-gradient(135deg, #0f2937 0%, #1e293b 55%, #3b1235 100%) !important;
+            border-color: rgba(245, 158, 11, 0.5) !important;
+        }
+        body[data-theme="light"] #nyEventHomeCard,
+        body[data-theme="light"] #nyEventHomeCard h2,
+        body[data-theme="light"] #nyEventHomeCard h3,
+        body[data-theme="light"] #nyEventHomeCard .ny-home-title {
+            color: #ffffff !important;
+        }
+        body[data-theme="light"] #nyEventHomeCard .ny-home-muted {
+            color: #cbd5e1 !important;
+        }
+        body[data-theme="light"] .ny-quest-card {
+            background: #f8fafc;
+            border-color: rgba(15, 23, 42, 0.12);
+        }
+        body[data-theme="light"] .ny-quest-card.completed {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.42);
+        }
+        body[data-theme="light"] .ny-event-progress-track {
+            background: rgba(15, 23, 42, 0.12);
+        }
+        body[data-theme="light"] #nyEventHomeCard .ny-event-progress-track {
+            background: rgba(255, 255, 255, 0.18);
+        }
+        body[data-theme="mono"] #nyEventHomeCard {
+            background: #000000 !important;
+            border: 1px solid rgba(255, 255, 255, 0.42) !important;
+            box-shadow: none !important;
+        }
+        body[data-theme="mono"] .dm-eq-preset-btn.active {
+            background: #ffffff;
+            color: #000000 !important;
+            border-color: #ffffff;
+            box-shadow: none;
+        }
+        body[data-theme="newyear"] .dm-switch-btn[aria-checked="true"] {
+            background: linear-gradient(135deg, #f59e0b 0%, #38bdf8 100%);
+            border-color: rgba(253, 224, 71, 0.65);
+        }
+        #settingsModal,
+        #newYearEventModal {
+            z-index: 95 !important;
+        }
+        #settingsModal > div {
+            width: 100%;
+            max-width: 580px;
+        }
+        #newYearEventModal > div {
+            width: 100%;
+            max-width: 540px;
+            border-color: rgba(251, 191, 36, 0.38);
+        }
+        #settingsModal .bg-zinc-900\/75 {
+            background-color: rgba(24, 24, 27, 0.78);
+        }
+        #nyOpenGiftBtn,
+        #nyEventHomeCard button[onclick*="openNewYearEventModal(true)"] {
+            background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 52%, #9333ea 100%);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        #nyEventHomeCard button,
+        #crossfadeValueBadge,
+        #eqEnabledBadge {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        #nyEventHomeCard .ny-home-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            #nyEventHomeCard .ny-home-layout {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+        #newYearEventModal .ny-rank-banner {
+            background: linear-gradient(135deg, rgba(17, 94, 89, 0.52) 0%, rgba(24, 24, 27, 0.92) 55%, rgba(136, 19, 55, 0.45) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+        }
+        body[data-theme="light"] #newYearEventModal .ny-rank-banner {
+            background: linear-gradient(135deg, #0b222a 0%, #162e39 55%, #3b1730 100%);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+        body[data-theme="light"] #newYearEventModal .ny-rank-banner .text-white,
+        body[data-theme="light"] #newYearEventModal .ny-rank-banner #nyModalRankTitle,
+        body[data-theme="light"] #newYearEventModal .ny-rank-banner #nyModalRankSubtitle {
+            color: #ffffff !important;
+        }
+        body[data-theme="light"] #nyEventHomeCard h2,
+        body[data-theme="light"] #nyEventHomeCard p,
+        body[data-theme="light"] #nyEventHomeCard #nyHomeProgressText,
+        body[data-theme="light"] #nyEventHomeCard #nyHomeCountdownBadge {
+            color: #f8fafc !important;
+        }
+        body[data-theme="light"] #nyEventHomeCard button[onclick*="openNewYearEventModal(false)"] {
+            background: rgba(255, 255, 255, 0.16) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+        }
+        body[data-theme="light"] #settingsModal > div,
+        body[data-theme="light"] #newYearEventModal > div {
+            background-color: #ffffff !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+        }
+        body[data-theme="light"] #settingsModal .bg-zinc-900\/75,
+        body[data-theme="light"] #settingsModal .bg-zinc-900\/50,
+        body[data-theme="light"] #newYearEventModal .bg-zinc-900\/80,
+        body[data-theme="light"] #newYearEventModal .bg-zinc-950\/90 {
+            background-color: #f8fafc !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
     </style>
 </head>
 <body class="bg-black text-white antialiased selection:bg-purple-600 selection:text-white lg:overflow-hidden" data-right-sidebar="open" data-left-sidebar="open" data-theme="dark">
@@ -2191,6 +2583,195 @@
             </div>
         </div>
 
+        <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК (ЭКВАЛАЙЗЕР + ПЛАВНЫЙ ПЕРЕХОД + ВЕРСИЯ ПРИЛОЖЕНИЯ) -->
+        <div id="settingsModal" class="fixed inset-0 z-[82] hidden bg-black/85 backdrop-blur-xl items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeSettingsModal()">
+            <div class="w-full max-w-[560px] rounded-3xl bg-zinc-950 border border-zinc-800 p-4 sm:p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+                <div class="flex items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
+                            <i class="fa-solid fa-sliders text-sm"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-[9px] font-black uppercase tracking-widest text-purple-400">АУДИО И СИСТЕМА</span>
+                            <h3 class="text-sm sm:text-base font-black text-white truncate">Настройки Dark Music</h3>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeSettingsModal()" aria-label="Закрыть настройки" class="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center shrink-0 spring-btn">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto custom-desk-scroll space-y-4 pr-0.5 flex-1">
+                    <!-- БЛОК 1: РАСШИРЕННЫЙ 10-ПОЛОСНЫЙ ЭКВАЛАЙЗЕР -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/75 border border-zinc-800/90 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-purple-400 text-xs"></i>
+                                    <h4 class="text-xs sm:text-[13px] font-black text-white">Расширенный эквалайзер</h4>
+                                    <span id="eqStatusBadge" class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 text-[9px] font-black uppercase">Выкл</span>
+                                </div>
+                                <p class="text-[10px] text-zinc-400 mt-0.5">10 частотных полос • Готовые профили или точная ручная настройка</p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="resetEqualizerSettings()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold flex items-center gap-1 spring-btn" title="Сбросить эквалайзер в 0 дБ">
+                                    <i class="fa-solid fa-rotate-left text-[9px]"></i>
+                                    <span>Сброс</span>
+                                </button>
+                                <button type="button" id="eqEnabledToggle" role="switch" aria-checked="false" aria-label="Включить эквалайзер" onclick="toggleEqualizerEnabled()" class="dm-switch-btn">
+                                    <span class="dm-switch-knob"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="eqControlsContainer" class="space-y-3 dm-eq-disabled-area">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Шаблоны звучания</span>
+                                <span id="eqActivePresetLabel" class="text-[10px] font-extrabold text-purple-300">По умолчанию</span>
+                            </div>
+                            <div id="eqPresetsRow" class="dm-eq-presets-row"></div>
+
+                            <div class="dm-eq-curve-box">
+                                <canvas id="eqCurveCanvas" width="480" height="68"></canvas>
+                            </div>
+
+                            <div class="dm-eq-bands-scroll custom-desk-scroll">
+                                <div id="eqBandsGrid" class="dm-eq-bands-grid"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- БЛОК 2: ПЛАВНЫЙ ПЕРЕХОД (EQUAL-POWER CROSSFADE) -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/75 border border-zinc-800/90 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-shuffle text-fuchsia-400 text-xs"></i>
+                                    <h4 class="text-xs sm:text-[13px] font-black text-white">Плавный переход (Crossfade)</h4>
+                                    <span id="crossfadeValueBadge" class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[9px] font-black tabular-nums">3 сек</span>
+                                </div>
+                                <p id="crossfadeExplainText" class="text-[10px] text-zinc-400 mt-0.5">За последние 3 сек до конца трека плавно начинается следующий без резкой паузы.</p>
+                            </div>
+                            <button type="button" id="crossfadeEnabledToggle" role="switch" aria-checked="true" aria-label="Включить плавный переход" onclick="toggleCrossfadeEnabled()" class="dm-switch-btn">
+                                <span class="dm-switch-knob"></span>
+                            </button>
+                        </div>
+
+                        <div class="space-y-2.5 pt-1">
+                            <div class="flex items-center gap-3">
+                                <span class="text-[10px] font-bold text-zinc-500 tabular-nums w-8">Выкл</span>
+                                <input id="crossfadeSlider" type="range" min="0" max="12" step="1" value="3" oninput="handleCrossfadeSliderInput(this.value)" class="dark-slider flex-1" aria-label="Длительность плавного перехода в секундах">
+                                <span class="text-[10px] font-bold text-zinc-500 tabular-nums w-10 text-right">12 сек</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-cf-preset="0" onclick="setCrossfadeSeconds(0)" class="dm-cf-chip">Выкл</button>
+                                <button type="button" data-cf-preset="3" onclick="setCrossfadeSeconds(3)" class="dm-cf-chip active">3 сек</button>
+                                <button type="button" data-cf-preset="5" onclick="setCrossfadeSeconds(5)" class="dm-cf-chip">5 сек</button>
+                                <button type="button" data-cf-preset="8" onclick="setCrossfadeSeconds(8)" class="dm-cf-chip">8 сек</button>
+                                <button type="button" data-cf-preset="12" onclick="setCrossfadeSeconds(12)" class="dm-cf-chip">12 сек</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- НИЖНИЙ БЛОК: ИНФОРМАЦИЯ О ПРИЛОЖЕНИИ И ВЕРСИИ -->
+                    <div class="p-3.5 rounded-2xl bg-zinc-900/50 border border-zinc-800/80 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-white via-zinc-100 to-purple-200 p-1 flex items-center justify-center shrink-0 border border-white/25">
+                                <img id="settingsAppLogoImg" src="https://raw.githubusercontent.com/EzzO4ka/darkmusic/main/logo.png" alt="Dark Music" class="w-full h-full object-contain" onerror="this.style.display='none'">
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span id="settingsAppName" class="text-xs font-black text-white tracking-wide uppercase">Dark Music</span>
+                                    <span id="settingsAppVersionBadge" class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[10px] font-black tabular-nums">v4.6</span>
+                                </div>
+                                <p id="settingsAppMetaSubtitle" class="text-[10px] text-zinc-400 mt-0.5">Официальное музыкальное приложение • Версия 4.6</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeSettingsModal(); openThemeSelectorModal();" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[10px] font-extrabold shrink-0 spring-btn">
+                            Темы
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО НОВОГОДНЕГО ИВЕНТА «НОВОГОДНИЙ ДРОП DARK MUSIC» -->
+        <div id="newYearEventModal" class="fixed inset-0 z-[82] hidden bg-black/85 backdrop-blur-xl items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeNewYearEventModal()">
+            <div class="w-full max-w-[540px] rounded-3xl bg-zinc-950 border border-amber-400/40 p-4 sm:p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500/30 via-rose-500/25 to-sky-500/30 border border-amber-300/50 flex items-center justify-center text-amber-300 shrink-0">
+                            <i class="fa-solid fa-snowflake text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-black uppercase tracking-widest text-amber-300">ЗИМНИЙ ИВЕНТ DARK MUSIC</span>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-black text-white truncate">Новогодний Дроп</h3>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeNewYearEventModal()" aria-label="Закрыть новогодний ивент" class="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center shrink-0 spring-btn">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="relative z-10 overflow-y-auto custom-desk-scroll space-y-3.5 pr-0.5 flex-1">
+                    <!-- Таймер и ранг слушателя -->
+                    <div class="ny-rank-banner p-3.5 rounded-2xl space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-crown text-amber-300 text-xs"></i>
+                                <span id="nyModalRankTitle" class="text-xs font-black text-white">Гость вечера</span>
+                            </div>
+                            <span id="nyModalCountdownPill" class="px-2.5 py-1 rounded-full bg-black/45 border border-amber-300/35 text-amber-200 text-[10px] font-black tabular-nums">До Нового года...</span>
+                        </div>
+                        <p id="nyModalRankSubtitle" class="text-[11px] text-zinc-300">Выполняй музыкальные задания Dark Music и собирай праздничные снежинки.</p>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10px] font-bold">
+                                <span id="nyModalQuestsCounter" class="text-amber-200">Выполнено: 0 из 5</span>
+                                <span id="nyModalPointsCounter" class="text-sky-300 tabular-nums">0 / 120 ❄</span>
+                            </div>
+                            <div class="ny-event-progress-track">
+                                <div id="nyModalProgressBar" class="ny-event-progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Интерактивный Новогодний трек-подарок -->
+                    <div class="p-3.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-widest text-rose-400">СЮРПРИЗ ОТ ЛЕЙБЛА</span>
+                                <h4 class="text-xs sm:text-[13px] font-black text-white">Новогодний трек-подарок</h4>
+                            </div>
+                            <button type="button" onclick="openNewYearGiftTrack()" id="nyOpenGiftBtn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 hover:opacity-95 text-white font-black text-[11px] flex items-center gap-1.5 shadow-lg shrink-0 spring-btn">
+                                <i class="fa-solid fa-gift text-xs"></i>
+                                <span>Открыть подарок</span>
+                            </button>
+                        </div>
+                        <div id="nyGiftRevealBox" class="p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/80 text-xs text-zinc-400">
+                            Нажми «Открыть подарок», чтобы вытянуть случайный трек-сюрприз каталога Dark Music с новогодним пожеланием!
+                        </div>
+                    </div>
+
+                    <!-- Список новогодних заданий -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-black text-white uppercase tracking-wider">Новогодние задания</h4>
+                            <button type="button" onclick="startNewYearFestiveMix()" class="text-[11px] font-extrabold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 spring-btn">
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                                <span>Запустить новогодний микс</span>
+                            </button>
+                        </div>
+                        <div id="nyQuestsListContainer" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- ЭКРАН ПРИНУДИТЕЛЬНОГО ОБНОВЛЕНИЯ (БЛОКИРОВКА СТАРОЙ ВЕРСИИ) -->
         <div id="forceUpdateModal" class="fixed inset-0 z-[95] hidden bg-black/95 backdrop-blur-3xl flex-col items-center justify-center p-6 text-center">
             <div class="w-full max-w-[350px] rounded-3xl bg-zinc-950 border border-rose-500/40 p-6 space-y-5 shadow-2xl shadow-rose-950/50 relative overflow-hidden">
@@ -2202,19 +2783,19 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 text-[9px] font-black uppercase tracking-widest">ТРЕБУЕТСЯ ОБНОВЛЕНИЕ</span>
                     <h2 id="forceUpdateTitle" class="text-lg font-black text-white">Вышла новая версия Dark Music</h2>
                     <p id="forceUpdateMessage" class="text-xs text-zinc-400 leading-relaxed">
-                        Ваша версия приложения устарела и больше не поддерживается. Пожалуйста, скачайте актуальное обновление по кнопке ниже.
+                        Ваша версия приложения устарела и больше не поддерживается. Пожалуйста, скачайте актуальное обновление v4.6 по кнопке ниже.
                     </p>
                 </div>
-                <a id="forceUpdateDownloadBtn" href="https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5" target="_blank" rel="noopener noreferrer" onclick="return triggerSmartAppUpdate(event)" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-rose-600 hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-xl shadow-purple-600/40 spring-btn">
+                <a id="forceUpdateDownloadBtn" href="https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6" target="_blank" rel="noopener noreferrer" onclick="return triggerSmartAppUpdate(event)" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-rose-600 hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-xl shadow-purple-600/40 spring-btn">
                     <i class="fa-solid fa-download text-sm"></i>
-                    <span id="forceUpdateDownloadBtnText">Обновить приложение (новая версия v4.5)</span>
+                    <span id="forceUpdateDownloadBtnText">Обновить приложение (новая версия v4.6)</span>
                 </a>
                 <button id="forceUpdateCacheBtn" type="button" onclick="reloadWithoutCacheForUpdate()" class="w-full py-2.5 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center gap-2 spring-btn">
                     <i class="fa-solid fa-rotate text-xs text-purple-400"></i>
-                    <span id="forceUpdateCacheBtnText">Я уже обновил — сбросить кэш (v4.5)</span>
+                    <span id="forceUpdateCacheBtnText">Я уже обновил — сбросить кэш (v4.6)</span>
                 </button>
                 <div class="pt-2 border-t border-zinc-900 flex items-center justify-center text-[10px] text-zinc-500">
-                    <span id="forceUpdateVersionBadge">Текущая сборка: v4.5</span>
+                    <span id="forceUpdateVersionBadge">Текущая сборка: v4.6</span>
                 </div>
             </div>
         </div>
@@ -2228,15 +2809,15 @@
                         <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <span id="whatsNewVersionTag" class="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[9px] font-black uppercase tracking-widest">НОВАЯ ВЕРСИЯ v4.5 • ЧТО НОВОГО</span>
-                        <h2 id="whatsNewTitle" class="text-base font-black text-white truncate mt-1">Что нового в v4.5?</h2>
+                        <span id="whatsNewVersionTag" class="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[9px] font-black uppercase tracking-widest">НОВАЯ ВЕРСИЯ v4.6 • ЧТО НОВОГО</span>
+                        <h2 id="whatsNewTitle" class="text-base font-black text-white truncate mt-1">Что нового в v4.6?</h2>
                     </div>
                 </div>
-                <div id="whatsNewBody" class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line overflow-y-auto no-scrollbar pr-1 flex-1 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-3.5">🎄 НОВАЯ ВЕРСИЯ DARK MUSIC v4.5!
-• Добавлена Новогодняя тема («Зимняя сказка»): глубокая хвойная ночь, тёплое золото огней, праздничная гирлянда наверху приложения и лёгкие падающие снежинки.
-• Заблокированы устаревшие версии ниже 4.5 для стабильной работы каталога.
-• Исправлены ползунки плеера и отображение блоков в панели владельца.
-• Все 6 тем оформления (включая GTA VI • Vice City, Чёрную с мягким белым контуром и Новогоднюю) доступны в один клик.</div>
+                <div id="whatsNewBody" class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line overflow-y-auto no-scrollbar pr-1 flex-1 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-3.5">🎄 НОВАЯ ВЕРСИЯ DARK MUSIC v4.6!
+• Новогодний ивент «Новогодний Дроп Dark Music»: таймер до Нового года, треки-подарки от лейбла и музыкальные задания со статусами слушателя.
+• Обновлён главный блок Dark Music: лаконичное управление включением и выключением музыки.
+• Новая кнопка «Настройки»: расширенный 10-полосный эквалайзер (Сильные басы, Рэп, Фонк, Клуб, Вокал, Рок, Ночной + ручная настройка), плавный переход между треками (Crossfade с ползунком) и информация о версии приложения.
+• Заблокированы устаревшие версии ниже 4.5.</div>
                 <button onclick="dismissWhatsNewModal()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-xl shadow-purple-600/30 spring-btn shrink-0">
                     <i class="fa-solid fa-check text-sm"></i>
                     <span>Отлично, перейти к музыке</span>
@@ -2317,15 +2898,19 @@
                 <div class="min-w-0 flex-1 overflow-hidden">
                     <div class="flex items-center gap-1 min-w-0 overflow-hidden">
                         <span class="text-[13px] sm:text-[15px] font-black tracking-wide uppercase bg-gradient-to-r from-white via-purple-100 to-purple-300 bg-clip-text text-transparent truncate">DARK MUSIC</span>
-                        <span id="headerAppVersionBadge" class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[8px] sm:text-[9px] font-black leading-none shrink-0">v4.5</span>
+                        <span id="headerAppVersionBadge" class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[8px] sm:text-[9px] font-black leading-none shrink-0">v4.6</span>
                     </div>
                     <p class="text-[10px] text-zinc-400 font-semibold truncate -mt-0.5">Music App • Без цензуры</p>
                 </div>
             </button>
 
             <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                <button type="button" onclick="openThemeSelectorModal()" id="mobileThemeSwitchBtn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 spring-btn" title="Сменить тему (Тёмная / Неоновая / Светлая)">
+                <button type="button" onclick="openThemeSelectorModal()" id="mobileThemeSwitchBtn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0 spring-btn" title="Сменить тему">
                     <i id="mobileThemeSwitchIcon" class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                </button>
+                <button type="button" onclick="openSettingsModal()" id="mobileSettingsBtn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-zinc-200 relative shrink-0 spring-btn" title="Настройки (Эквалайзер и Плавный переход)" aria-label="Настройки">
+                    <i class="fa-solid fa-gear text-xs"></i>
+                    <span id="mobileSettingsActiveDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-purple-400"></span>
                 </button>
                 <button onclick="switchTab('favorites')" id="mobileHeaderFavBtn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-rose-400 relative shrink-0 spring-btn" title="Избранное (Любимые треки)">
                     <i class="fa-solid fa-heart text-xs"></i>
@@ -2355,7 +2940,7 @@
                             <div class="left-sidebar-text min-w-0 flex-1 overflow-hidden">
                                 <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
                                     <span class="text-[14px] xl:text-[15px] font-black tracking-wide uppercase bg-gradient-to-r from-white via-purple-100 to-purple-300 bg-clip-text text-transparent group-hover:from-purple-200 group-hover:to-white transition-all truncate">DARK MUSIC</span>
-                                    <span id="deskAppVersionBadge" class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[9px] font-black leading-none shrink-0">v4.5</span>
+                                    <span id="deskAppVersionBadge" class="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[9px] font-black leading-none shrink-0">v4.6</span>
                                 </div>
                                 <div class="flex items-center gap-1.5 mt-0.5">
                                     <span class="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0"></span>
@@ -2388,6 +2973,13 @@
                             </span>
                             <span id="deskNavFavCount" class="left-sidebar-text px-1.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-[9px] font-black text-rose-300">0</span>
                         </button>
+                        <button type="button" onclick="openSettingsModal()" id="desk-nav-settings" title="Настройки (Эквалайзер и Плавный переход)" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all spring-btn text-zinc-400 hover:text-white hover:bg-zinc-900/70 border border-transparent">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-gear text-sm w-4 text-center text-purple-400 shrink-0"></i>
+                                <span class="left-sidebar-text">Настройки</span>
+                            </span>
+                            <span id="deskNavSettingsTag" class="left-sidebar-text px-1.5 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/30 text-[9px] font-black text-purple-300">EQ</span>
+                        </button>
                         <button onclick="openOwnerTab()" id="desk-nav-owner" title="Панель владельца" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all spring-btn text-zinc-400 hover:text-white hover:bg-zinc-900/70 border border-transparent">
                             <span class="flex items-center gap-3">
                                 <i class="fa-solid fa-key text-sm w-4 text-center shrink-0"></i>
@@ -2397,9 +2989,9 @@
                         </button>
                     </nav>
 
-                    <button onclick="playShuffleAll()" title="Моя волна • Вперемешку" class="left-sidebar-wave-btn w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:opacity-95 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-600/25 spring-btn">
-                        <i class="fa-solid fa-shuffle text-xs"></i>
-                        <span class="left-sidebar-text">Моя волна • Вперемешку</span>
+                    <button type="button" id="deskSidebarWaveBtn" onclick="toggleHeroMusicPlayback()" title="Dark Music — Включить / Выключить музыку" class="left-sidebar-wave-btn w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:opacity-95 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-600/25 spring-btn">
+                        <i id="deskSidebarWaveIcon" class="fa-solid fa-play text-xs"></i>
+                        <span id="deskSidebarWaveLabel" class="left-sidebar-text">Dark Music • Включить</span>
                     </button>
                 </div>
 
@@ -2612,6 +3204,11 @@
                             <i id="desktopThemeSwitchIcon" class="fa-solid fa-wand-magic-sparkles text-xs"></i>
                             <span id="desktopThemeSwitchLabel">Тема: Неон</span>
                         </button>
+                        <button type="button" onclick="openSettingsModal()" id="desktopSettingsBtn" class="px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-[11px] font-extrabold flex items-center gap-1.5 relative spring-btn" title="Настройки (Эквалайзер, плавный переход и о приложении)">
+                            <i class="fa-solid fa-gear text-xs text-purple-400"></i>
+                            <span>Настройки</span>
+                            <span id="desktopSettingsActiveDot" class="hidden w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                        </button>
                         <button onclick="switchTab('favorites')" id="deskTopFavBtn" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-rose-400 text-[11px] font-extrabold flex items-center gap-1.5 spring-btn" title="Любимые треки">
                             <i class="fa-solid fa-heart text-xs"></i>
                             <span id="deskTopFavCount">0</span>
@@ -2676,23 +3273,19 @@
                                     </div>
 
                                     <div>
-                                        <h1 class="text-2xl lg:text-4xl font-black tracking-tight text-white">Моя волна</h1>
+                                        <h1 class="text-2xl lg:text-4xl font-black tracking-tight text-white">Dark Music</h1>
                                         <p class="text-xs lg:text-sm text-zinc-400 mt-0.5 lg:mt-1">Только эксклюзивные треки закрытого каталога Dark Music. Без цензуры.</p>
                                     </div>
 
                                     <div class="pt-1 flex flex-wrap items-center gap-2.5">
-                                        <button onclick="playShuffleAll()" class="w-full sm:w-auto py-3 px-5 rounded-2xl bg-white hover:bg-zinc-100 text-black font-extrabold text-xs flex items-center justify-between sm:justify-center gap-3 shadow-lg shadow-white/10 spring-btn">
+                                        <button type="button" id="heroMusicToggleBtn" onclick="toggleHeroMusicPlayback()" class="w-full sm:w-auto py-3 px-6 rounded-2xl bg-white hover:bg-zinc-100 text-black font-extrabold text-xs flex items-center justify-between sm:justify-center gap-3 shadow-lg shadow-white/10 spring-btn">
                                             <span class="flex items-center gap-2">
-                                                <i class="fa-solid fa-shuffle text-purple-600 text-sm"></i>
-                                                <span>Вперемешку все треки</span>
+                                                <i id="heroMusicToggleLeadIcon" class="fa-solid fa-headphones text-purple-600 text-sm"></i>
+                                                <span id="heroMusicToggleText">Включить музыку</span>
                                             </span>
                                             <span class="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center text-[10px]">
-                                                <i class="fa-solid fa-play ml-0.5"></i>
+                                                <i id="heroMusicToggleIcon" class="fa-solid fa-play ml-0.5"></i>
                                             </span>
-                                        </button>
-                                        <button onclick="switchTab('favorites')" class="hidden sm:inline-flex py-3 px-4 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-rose-500/30 text-white font-bold text-xs items-center gap-2 spring-btn">
-                                            <i class="fa-solid fa-heart text-rose-400 text-xs"></i>
-                                            <span>Избранное</span>
                                         </button>
                                     </div>
                                 </div>
@@ -2721,6 +3314,41 @@
                     </div>
                 </div>
             </div>
+                            </div>
+                        </div>
+
+                        <!-- НОВОГОДНИЙ ИВЕНТ «НОВОГОДНИЙ ДРОП DARK MUSIC» -->
+                        <div id="nyEventHomeCard" class="relative overflow-hidden rounded-3xl p-4 lg:p-5">
+                            <div class="relative z-10 ny-home-layout">
+                                <div class="space-y-2 min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 text-[9px] font-black uppercase tracking-widest">
+                                            <i class="fa-solid fa-snowflake text-[9px]"></i>
+                                            <span>НОВОГОДНИЙ ИВЕНТ</span>
+                                        </span>
+                                        <span id="nyHomeCountdownBadge" class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/15 text-sky-200 text-[10px] font-extrabold tabular-nums">До Нового года...</span>
+                                    </div>
+                                    <div>
+                                        <h2 class="ny-home-title text-base sm:text-lg font-black text-white tracking-tight">Новогодний Дроп Dark Music</h2>
+                                        <p class="ny-home-muted text-xs text-zinc-300 mt-0.5">Открывай треки-подарки от артистов лейбла, выполняй музыкальные задания и получи статус «Легенда Dark Music».</p>
+                                    </div>
+                                    <div class="flex items-center gap-3 max-w-md pt-0.5">
+                                        <div class="ny-event-progress-track flex-1">
+                                            <div id="nyHomeProgressBar" class="ny-event-progress-fill" style="width: 0%;"></div>
+                                        </div>
+                                        <span id="nyHomeProgressText" class="text-[10px] font-black text-amber-200 shrink-0 tabular-nums">0/5 заданий</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="openNewYearEventModal(true)" class="flex-1 sm:flex-none whitespace-nowrap py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg spring-btn">
+                                        <i class="fa-solid fa-gift text-xs"></i>
+                                        <span>Трек-подарок</span>
+                                    </button>
+                                    <button type="button" onclick="openNewYearEventModal(false)" class="flex-1 sm:flex-none whitespace-nowrap py-2.5 px-4 rounded-2xl bg-white/15 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs flex items-center justify-center gap-2 spring-btn">
+                                        <i class="fa-solid fa-trophy text-amber-300 text-xs"></i>
+                                        <span>Задания</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -6143,7 +6771,7 @@
             </div>
             </section>
 
-            <!-- ВКЛАДКА: ПАНЕЛЬ ВЛАДЕЛЬЦА (ЗАШИФРОВАННЫЙ КОНТЕЙНЕР V4.5) -->
+            <!-- ВКЛАДКА: ПАНЕЛЬ ВЛАДЕЛЬЦА (ЗАШИФРОВАННЫЙ КОНТЕЙНЕР V4.6) -->
             <section id="view-owner-panel" class="space-y-4 view-animate hidden" data-vault-sealed="1"></section>
 
         </main>
@@ -6842,17 +7470,17 @@
 
     </div>
 
-    <!-- АУДИО-ЭЛЕМЕНТЫ (основной с атрибутом controls для системного плеера ОС и скрытый для предзагрузки следующего трека) -->
+    <!-- АУДИО-ЭЛЕМЕНТЫ (Двойная дека A/B для бесшовного Equal-Power Crossfade и предзагрузки следующего трека) -->
     <audio id="audioElement" crossorigin="anonymous" controls="" playsinline="" webkit-playsinline="" x-webkit-airplay="allow" preload="auto" class="fixed -bottom-40 left-0 w-1 h-1 opacity-0 pointer-events-none" title="115 причин не ехать в Выборг — МС ЕЗДИТЬ" src="https://raw.githubusercontent.com/EzzO4ka/darkmusic/main/tracks/mc_ezdit/Untitled-Bounce.mp3"></audio>
-    <audio id="preloadAudioElement" crossorigin="anonymous" preload="auto" muted="" class="hidden" src="https://raw.githubusercontent.com/EzzO4ka/darkmusic/main/tracks/mc_dolboeb/lv_0_20261109104108.mp3"></audio>
+    <audio id="preloadAudioElement" crossorigin="anonymous" playsinline="" webkit-playsinline="" x-webkit-airplay="allow" preload="auto" class="fixed -bottom-40 left-0 w-1 h-1 opacity-0 pointer-events-none" src="https://raw.githubusercontent.com/EzzO4ka/darkmusic/main/tracks/mc_dolboeb/lv_0_20261109104108.mp3"></audio>
 
     <script>
         /*__BAKED_VAULT_START__*/
-        window.__BAKED_VAULT_DATA__ = {"githubRepoPath":"EzzO4ka/darkmusic","githubBranch":"main","avatars":{"mc_geich":"avatars/mc_geich.jpg","mc_makaka":"avatars/mc_makaka.jpg","mc_ezdit":"avatars/mc_ezdittttt3.jpg","art_ms_dolboeb_1794211002271":"avatars/dolboeb.jpg"},"artistBanners":{"mc_geich":"banners/mc_geich2.jpg","mc_makaka":"banners/mc_makaka2.jpg","mc_ezdit":"banners/mc_ezdit4.jpg","art_ms_dolboeb_1794211002271":"banners/dolboeb2.jpg"},"artistNames":{"mc_geich":"МС ГЕИЧ","mc_makaka":"МС МАКАКА","mc_ezdit":"МС ЕЗДИТЬ","art_ms_dolboeb_1794211002271":"МС ДОЛБОЁБ"},"artistBios":{"mc_geich":"Российский рэп исполнитель, продюсер, контентмейкер. Стал популярен благодаря \"Элиты\" Татьяны Леонидовны. Писал рофленные текста про Ахмада и себя. Продюсировал МС МАКАКУ.","mc_makaka":"МС МАКАКА — самая взрывная энергия объединения Dark Music. Король школьного и дворового русского рэпа. Стал популярен в школе благодаря его продюсерам Максиму и Алексею. Обрёл известность в 2023 году после выхода первого альбома \"ЗАГЕЕВ\".","mc_ezdit":"Питерский рэп-исполнитель. Его главная фишка - записать вокал, одновременно выдумывая текст из головы. Все треки не имеют определённого смысла - и так нормально.","art_ms_dolboeb_1794211002271":"Какой то конченый долбоеб записывает полную хуйню"},"artistRoles":{"mc_geich":"Рэп","mc_makaka":"Рэп","mc_ezdit":"Рэп","art_ms_dolboeb_1794211002271":"Хуйня"},"artistFacts":{"mc_geich":["Брал биты с интернета, писал на микрофон наушников, склепал биты и текста в Movavi - Вот это нихуя себе","Совмещает реальность с рофлом - Получилось круто","Спустя 2 года вернулся к прежнему контентмейкингу, исполнению и продюсерству."],"mc_makaka":["Записывает вокал с одного дубля, чтобы сохранить максимальную живую подачу.","Давал концерты в школе: классы, туалет, коридор за 10 рублей.","Треки записывал в подъезде, в школьном туалете и на улице за электрической будкой.","Совмещает реальность с рофлом - Вот это нихуя себе","Трек \"Маша ебанулась\" получился благодаря Маше: Она реально на уроке химии упала со стула.","Текста придумывали не только продюсеры, но и помогали одноклассники!","Самая тонкая лирика героя, которая только могла быть!"],"mc_ezdit":["Его главная фишка - записать вокал, одновременно выдумывая текст из головы.","Все треки не имеют определённого смысла - и так нормально.","Даже Бетховен в ахуе - Как он мог без остановки записать вокал на 9 минут в треке \"Перезвон\".","Впервые за 2 года детально поработал в новом релизе \"Лирика Житухи\" над текстом, записью вокала и сведением с битом – а раньше сразу во время записи выдумывал с головы.","Песня \"115 причин не ехать в Выборг\" была основана на реальных событиях"],"art_ms_dolboeb_1794211002271":["Какой то конченый долбоеб записывает полную хуйню"]},"artistGradients":{"mc_geich":"from-amber-600 via-orange-950 to-zinc-950","mc_makaka":"from-sky-600 via-blue-950 to-zinc-950","mc_ezdit":"from-amber-600 via-orange-950 to-zinc-950","art_ms_dolboeb_1794211002271":"from-emerald-600 via-teal-900 to-zinc-950"},"artistIcons":{"mc_geich":"fa-user-astronaut","mc_makaka":"fa-crown","mc_ezdit":"fa-gauge-high","art_ms_dolboeb_1794211002271":"fa-fire"},"customArtists":[{"id":"mc_geich","name":"МС ГЕИЧ","role":"Рэп","gradient":"from-amber-600 via-orange-950 to-zinc-950","icon":"fa-user-astronaut","avatarFile":"avatars/mc_geich.jpg","bio":"Российский рэп исполнитель, продюсер, контентмейкер. Стал популярен благодаря \"Элиты\" Татьяны Леонидовны. Писал рофленные текста про Ахмада и себя. Продюсировал МС МАКАКУ.","facts":["Брал биты с интернета, писал на микрофон наушников, склепал биты и текста в Movavi - Вот это нихуя себе","Совмещает реальность с рофлом - Получилось круто","Спустя 2 года вернулся к прежнему контентмейкингу, исполнению и продюсерству."],"isCustom":true,"createdAt":1793576408969,"bannerFile":"banners/mc_geich2.jpg"},{"id":"mc_makaka","name":"МС МАКАКА","role":"Рэп","gradient":"from-sky-600 via-blue-950 to-zinc-950","icon":"fa-crown","avatarFile":"avatars/mc_makaka.jpg","bio":"МС МАКАКА — самая взрывная энергия объединения Dark Music. Король школьного и дворового русского рэпа. Стал популярен в школе благодаря его продюсерам Максиму и Алексею. Обрёл известность в 2023 году после выхода первого альбома \"ЗАГЕЕВ\".","facts":["Записывает вокал с одного дубля, чтобы сохранить максимальную живую подачу.","Давал концерты в школе: классы, туалет, коридор за 10 рублей.","Треки записывал в подъезде, в школьном туалете и на улице за электрической будкой.","Совмещает реальность с рофлом - Вот это нихуя себе","Трек \"Маша ебанулась\" получился благодаря Маше: Она реально на уроке химии упала со стула.","Текста придумывали не только продюсеры, но и помогали одноклассники!","Самая тонкая лирика героя, которая только могла быть!"],"isCustom":true,"createdAt":1793576412861,"bannerFile":"banners/mc_makaka2.jpg"},{"id":"mc_ezdit","name":"МС ЕЗДИТЬ","role":"Рэп","gradient":"from-amber-600 via-orange-950 to-zinc-950","icon":"fa-gauge-high","avatarFile":"avatars/mc_ezdittttt3.jpg","bio":"Питерский рэп-исполнитель. Его главная фишка - записать вокал, одновременно выдумывая текст из головы. Все треки не имеют определённого смысла - и так нормально.","facts":["Его главная фишка - записать вокал, одновременно выдумывая текст из головы.","Все треки не имеют определённого смысла - и так нормально.","Даже Бетховен в ахуе - Как он мог без остановки записать вокал на 9 минут в треке \"Перезвон\".","Впервые за 2 года детально поработал в новом релизе \"Лирика Житухи\" над текстом, записью вокала и сведением с битом – а раньше сразу во время записи выдумывал с головы.","Песня \"115 причин не ехать в Выборг\" была основана на реальных событиях"],"isCustom":true,"createdAt":1793576432923,"bannerFile":"banners/mc_ezdit4.jpg"},{"id":"art_ms_dolboeb_1794211002271","name":"МС ДОЛБОЁБ","role":"Хуйня","gradient":"from-emerald-600 via-teal-900 to-zinc-950","icon":"fa-fire","avatarFile":"avatars/dolboeb.jpg","bannerFile":"banners/dolboeb2.jpg","bio":"Какой то конченый долбоеб записывает полную хуйню","facts":["Какой то конченый долбоеб записывает полную хуйню"],"isCustom":true,"createdAt":1794211002271}],"customAlbums":[{"id":"alb_1794065945442","title":"115 причин не ехать в Выборг","artistId":"mc_ezdit","type":"СИНГЛ","year":2026,"coverFile":"covers/alb_115__________________________1794065944373.jpg","gradient":"from-emerald-600 via-teal-900 to-zinc-950","isExplicit":true},{"isExplicit":true,"year":2023,"coverFile":"covers/alb_zageev.jpg","title":"ЗАГЕЕВ","gradient":"from-emerald-600 via-teal-900 to-zinc-950","type":"АЛЬБОМ","artistId":"mc_makaka","id":"alb_1792597638805"},{"year":2024,"gradient":"from-rose-600 via-red-900 to-zinc-950","isExplicit":true,"artistId":"mc_ezdit","id":"alb_1792604400709","type":"АЛЬБОМ","title":"Мертворождённые","coverFile":"covers/alb_mertvorozdennye.jpg"},{"id":"alb_1793566754812","title":"Лирика Житухи","artistId":"mc_ezdit","featArtistId":"mc_geich","type":"СИНГЛ","year":2026,"isExplicit":true,"coverFile":"covers/alb_sosiska.jpg","gradient":"from-rose-600 via-red-900 to-zinc-950"},{"id":"alb_1794211260336","title":"Кто пчелок уважает","artistId":"art_ms_dolboeb_1794211002271","featArtistId":"","type":"СИНГЛ","year":2026,"isExplicit":false,"coverFile":"covers/alb_pchelka.jpg","gradient":"from-emerald-600 via-teal-900 to-zinc-950"}],"customTracks":[{"id":"trk_1794211260337","title":"Кто пчелок уважает","artistId":"art_ms_dolboeb_1794211002271","featArtistId":"","albumId":"alb_1794211260336","filePath":"tracks/mc_dolboeb/lv_0_20261109104108.mp3","coverFile":"covers/alb_pchelka.jpg","duration":"12:16","year":2026,"isNew":true,"isExplicit":false,"createdAt":1794211260337},{"id":"trk_1794062482767","title":"115 причин не ехать в Выборг","artistId":"mc_ezdit","albumId":"alb_1794065945442","filePath":"tracks/mc_ezdit/Untitled-Bounce.mp3","coverFile":"covers/Ночная операция отклонена.png","duration":"2:27","year":2026,"isNew":true,"isExplicit":true,"createdAt":1794062482768},{"id":"trk_1793566754812","title":"Лирика Житухи","artistId":"mc_ezdit","featArtistId":"mc_geich","albumId":"alb_1793566754812","filePath":"tracks/mc_ezdit/ЛИРИКА ЖИТУХИ.MP3","coverFile":"","duration":"2:57","year":2026,"isNew":false,"isExplicit":true,"createdAt":1793566754812},{"id":"trk_1792613045145","title":"Я","albumId":"","year":2024,"isExplicit":true,"duration":"1:24","isNew":false,"filePath":"tracks/mc_geich/Геич - Я.mp3","coverFile":"covers/alb_ya.JPG","artistId":"mc_geich","createdAt":1792613045145},{"isNew":false,"coverFile":"covers/alb_ahmad.JPG","id":"trk_1792612989945","createdAt":1792612989945,"filePath":"tracks/mc_geich/Геич - Ахмад.mp3","year":2024,"artistId":"mc_geich","isExplicit":true,"title":"Ахмад","albumId":"","duration":"0:55"},{"year":2023,"title":"Про продюсеров","coverFile":"covers/alb_prod.jpg","createdAt":1792612900589,"duration":"0:37","isExplicit":true,"isNew":false,"id":"trk_1792612900589","filePath":"tracks/mc_makaka/МС Макака - Про продюсеров.mp3","artistId":"mc_makaka","albumId":""},{"isNew":false,"id":"trk_1792597676680","duration":"2:29","createdAt":1792597676680,"isExplicit":true,"year":2023,"coverFile":"","filePath":"tracks/mc_makaka/МС Макака - Маша ебанулась.mp3","title":"Маша ебанулась","artistId":"mc_makaka","albumId":"alb_1792597638805"},{"title":"Милена спрыгнула с окна","year":2023,"filePath":"tracks/mc_makaka/МС_Макака_Милена_спрыгнула_с_окна.mp3","artistId":"mc_makaka","id":"trk_1792605310798","isExplicit":true,"createdAt":1792605310798,"albumId":"alb_1792597638805","isNew":false,"coverFile":"","duration":"2:00"},{"artistId":"mc_makaka","year":2023,"coverFile":"","title":"Моя любовь","filePath":"tracks/mc_makaka/МС Макака - Моя любовь.mp3","albumId":"alb_1792597638805","createdAt":1792605485661,"duration":"1:25","isExplicit":true,"id":"trk_1792605485661","isNew":false},{"duration":"1:50","title":"Загеев","id":"trk_1792611847469","albumId":"alb_1792597638805","artistId":"mc_makaka","year":2023,"isExplicit":true,"isNew":false,"coverFile":"","filePath":"tracks/mc_makaka/МС Макака - Загеев.mp3","createdAt":1792611847469},{"isNew":false,"duration":"1:48","year":2023,"isExplicit":true,"filePath":"tracks/mc_makaka/МС Макака - Не еби мне мозги.mp3","createdAt":1792611895502,"artistId":"mc_makaka","coverFile":"","title":"Не еби мне мозги","albumId":"alb_1792597638805","id":"trk_1792611895502"},{"duration":"2:18","id":"trk_1792611936565","title":"Волшебная бутылочка","isNew":false,"artistId":"mc_makaka","createdAt":1792611936565,"filePath":"tracks/mc_makaka/МС Макака - Волшебная бутылочка.mp3","year":2023,"albumId":"alb_1792597638805","isExplicit":true,"coverFile":""},{"isNew":false,"duration":"1:05","year":2024,"isExplicit":true,"filePath":"tracks/mc_ezdit/МС Ездить Что делать вегодня....mp3","createdAt":1792605138686,"artistId":"mc_ezdit","coverFile":"","title":"Что делать сегодня","albumId":"alb_1792604400709","id":"trk_1792605138686"},{"filePath":"tracks/mc_ezdit/МС Ездить Протухшое яйцо.mp3","artistId":"mc_ezdit","isExplicit":false,"title":"Протухшое яйцо","id":"trk_1792605088772","albumId":"alb_1792604400709","createdAt":1792605088772,"coverFile":"","duration":"1:05","year":2024,"isNew":false},{"duration":"1:05","createdAt":1792605048746,"coverFile":"","albumId":"alb_1792604400709","title":"Прогулка по улице","filePath":"tracks/mc_ezdit/МС Ездить Прогулка по улице.mp3","isExplicit":true,"id":"trk_1792605048746","artistId":"mc_ezdit","year":2024,"isNew":false},{"isExplicit":true,"duration":"1:05","createdAt":1792605018896,"id":"trk_1792605018896","coverFile":"","title":"Отец детей из говна","albumId":"alb_1792604400709","filePath":"tracks/mc_ezdit/МС Ездить Отец детей из говна.mp3","artistId":"mc_ezdit","isNew":false,"year":2024},{"year":2024,"title":"Нюхать клей","artistId":"mc_ezdit","filePath":"tracks/mc_ezdit/МС Ездить Нюхать клей.mp3","isExplicit":true,"duration":"1:05","id":"trk_1792604909501","isNew":false,"createdAt":1792604909501,"albumId":"alb_1792604400709","coverFile":""},{"isExplicit":false,"id":"trk_1792604765920","coverFile":"","filePath":"tracks/mc_ezdit/МС Ездить Мёртвый Туолет.mp3","createdAt":1792604765920,"isNew":false,"artistId":"mc_ezdit","year":2024,"title":"Мёртвый Туолет","albumId":"alb_1792604400709","duration":"1:05"},{"isNew":false,"duration":"1:13","year":2024,"isExplicit":true,"filePath":"tracks/mc_ezdit/МС Ездить Ленин наш батюшка (Каломенская).mp3","createdAt":1792604659532,"artistId":"mc_ezdit","coverFile":"","title":"Ленин наш батюшка (Коломенская)","albumId":"alb_1792604400709","id":"trk_1792604659532"},{"isNew":false,"albumId":"alb_1792604400709","artistId":"mc_ezdit","createdAt":1792604538770,"filePath":"tracks/mc_ezdit/МС Ездить Кто в говнище....mp3","isExplicit":true,"coverFile":"","id":"trk_1792604538770","year":2024,"duration":"1:05","title":"Кто в говнище"},{"year":2026,"title":"МАМА ПАПА","isExplicit":true,"duration":"2:55","albumId":"","isNew":false,"id":"trk_1792597878782","artistId":"mc_ezdit","coverFile":"covers/alb_mamapapa.jpg","filePath":"tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3","createdAt":1792597878782},{"title":"Шляпка гриба","filePath":"tracks/mc_makaka/МС Макака - Шляпка гриба.mp3","createdAt":1792612000839,"artistId":"mc_makaka","coverFile":"","year":2023,"id":"trk_1792612000839","isExplicit":true,"isNew":false,"duration":"2:01","albumId":"alb_1792597638805"}],"customVideos":[{"id":"vid_1794420741450","title":"115 причин не ехать в Выборг","artistId":"mc_ezdit","featArtistId":"","year":2026,"previewFile":"covers/viborg_yt.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/h-FZpeTxgNc?si=yKKnXQrENm8KqaD4\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:27","isExplicit":true,"createdAt":1794420741450},{"id":"vid_1793814480289","title":"Волшебная бутылочка","artistId":"mc_makaka","featArtistId":"","year":2023,"previewFile":"covers/clip_mcmakaka.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/TRWbULj2nVA?si=InwsAfGQPvOGYlNP\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:23","isExplicit":true,"createdAt":1793814480289},{"id":"vid_1793567359361","title":"Лирика Житухи","artistId":"mc_ezdit","year":2026,"previewFile":"covers/alb_rkn.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/f4ocRn42FcU?si=acqaj-mIwZdBkhKt\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:57","isExplicit":true,"createdAt":1793567359361,"featArtistId":"mc_geich"},{"id":"vid_1793051455024","title":"ПЕРЕЗВОН","artistId":"mc_ezdit","year":2026,"previewFile":"covers/alb_perezvon.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/Oa6z5XOWFMY?si=ty6zUllX2tlpR0SY\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"9:48","isExplicit":false,"createdAt":1793051455024},{"id":"vid_1793051361313","title":"МАМА ПАПА","artistId":"mc_ezdit","year":2026,"previewFile":"covers/alb_mamapapa.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/ELoWJ9hkM-E?si=Stk1AqNGWMmSSAoF\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:55","isExplicit":true,"createdAt":1793051361313}],"customNews":[{"id":"news_1794211490281","title":"Новоиспеченный","targetId":"art_ms_dolboeb_1794211002271","dateText":"09.11.26","imageFile":"avatars/dolboeb.jpg","content":"Вышел новый долбоёб с новым треком. Дословно - МС ДОЛБОЁБ","createdAt":1794211490282},{"id":"news_1794064715382","title":"Новый релиз от МС ЕЗДИТЬ","targetId":"app","dateText":"07.11.26","imageFile":"","content":"Вышел новый трек, кажется Олег Бахчисарай возвращает прайм \"Мертворождённых\". Всем слушать ❤️","createdAt":1794064715382},{"id":"news_1793575928947","title":"Новый релиз","targetId":"app","dateText":"02.11.26","imageFile":"","content":"Вышел новый релиз от МС ЕЗДИТЬ и МС ГЕИЧ - Лирика Житухи.\n\nИсполнители детально поработали над треком, также МС ГЕИЧ вернулся спустя 2 года к исполнению композиций и продюсерству.","createdAt":1793575928947}],"deletedCustomIds":["alb_1792597596794","alb_1793176376242","trk_1793176376243","art_eunrrenkrpkikprr_1793264041633","art_ms_dolboeb_1793263987131","mc_oparysh","trk_1792603726620","art_ms_oparysh_1793609173461","alb_1793609112638","news_1793576344447","alb_1793291266274","trk_1793291266274","MCTEST"],"systemPushBroadcast":{"id":"","title":"Обновите версию приложения","message":"Скоро новая версия выйдет в GitHub. Старые версии заблокированы.","imageFile":"logo.png","active":false,"createdAt":1794307894633},"tempBroadcast":{"id":"","title":"Объявление Dark Music","message":"Некоторые клипы получится посмотреть только с VPN - потому что эти клипы транслируются через YouTube.","active":false,"createdAt":1793615799053},"pinnedBroadcast":{"id":"","title":"Ведутся технические работы","message":"Временно возможны перебои в работе приложения.","active":false,"updatedAt":1794307891426},"forceUpdate":{"active":true,"requiredVersion":4.5,"blockedVersions":[1,2,3,3.1,4,4.1,4.2,4.3,4.4],"downloadUrl":"https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5","message":"Данная версия больше не работает. Установите новую версию v4.5 по кнопке ниже.","updatedAt":1795200000000},"whatsNew":{"id":"wn_1795200000000","title":"Что нового в v4.5?","content":"🎄 НОВАЯ ВЕРСИЯ DARK MUSIC v4.5!\n• Добавлена Новогодняя тема («Зимняя сказка»): глубокая хвойная ночь, тёплое золото огней, праздничная гирлянда наверху приложения и лёгкие падающие снежинки.\n• Заблокированы устаревшие версии ниже 4.5 для стабильной работы каталога.\n• Исправлены ползунки плеера и отображение блоков в панели владельца.\n• Все 6 тем оформления (включая GTA VI • Vice City, Чёрную с мягким белым контуром и Новогоднюю) доступны в один клик.","version":4.5,"active":true,"updatedAt":1795200000000},"updatedAt":1795200000000};
-        window.__APP_BUILD_VERSION__ = 4.5;
+        window.__BAKED_VAULT_DATA__ = {"githubRepoPath":"EzzO4ka/darkmusic","githubBranch":"main","avatars":{"mc_geich":"avatars/mc_geich.jpg","mc_makaka":"avatars/mc_makaka.jpg","mc_ezdit":"avatars/mc_ezdittttt3.jpg","art_ms_dolboeb_1794211002271":"avatars/dolboeb.jpg"},"artistBanners":{"mc_geich":"banners/mc_geich2.jpg","mc_makaka":"banners/mc_makaka2.jpg","mc_ezdit":"banners/mc_ezdit4.jpg","art_ms_dolboeb_1794211002271":"banners/dolboeb2.jpg"},"artistNames":{"mc_geich":"МС ГЕИЧ","mc_makaka":"МС МАКАКА","mc_ezdit":"МС ЕЗДИТЬ","art_ms_dolboeb_1794211002271":"МС ДОЛБОЁБ"},"artistBios":{"mc_geich":"Российский рэп исполнитель, продюсер, контентмейкер. Стал популярен благодаря \"Элиты\" Татьяны Леонидовны. Писал рофленные текста про Ахмада и себя. Продюсировал МС МАКАКУ.","mc_makaka":"МС МАКАКА — самая взрывная энергия объединения Dark Music. Король школьного и дворового русского рэпа. Стал популярен в школе благодаря его продюсерам Максиму и Алексею. Обрёл известность в 2023 году после выхода первого альбома \"ЗАГЕЕВ\".","mc_ezdit":"Питерский рэп-исполнитель. Его главная фишка - записать вокал, одновременно выдумывая текст из головы. Все треки не имеют определённого смысла - и так нормально.","art_ms_dolboeb_1794211002271":"Какой то конченый долбоеб записывает полную хуйню"},"artistRoles":{"mc_geich":"Рэп","mc_makaka":"Рэп","mc_ezdit":"Рэп","art_ms_dolboeb_1794211002271":"Хуйня"},"artistFacts":{"mc_geich":["Брал биты с интернета, писал на микрофон наушников, склепал биты и текста в Movavi - Вот это нихуя себе","Совмещает реальность с рофлом - Получилось круто","Спустя 2 года вернулся к прежнему контентмейкингу, исполнению и продюсерству."],"mc_makaka":["Записывает вокал с одного дубля, чтобы сохранить максимальную живую подачу.","Давал концерты в школе: классы, туалет, коридор за 10 рублей.","Треки записывал в подъезде, в школьном туалете и на улице за электрической будкой.","Совмещает реальность с рофлом - Вот это нихуя себе","Трек \"Маша ебанулась\" получился благодаря Маше: Она реально на уроке химии упала со стула.","Текста придумывали не только продюсеры, но и помогали одноклассники!","Самая тонкая лирика героя, которая только могла быть!"],"mc_ezdit":["Его главная фишка - записать вокал, одновременно выдумывая текст из головы.","Все треки не имеют определённого смысла - и так нормально.","Даже Бетховен в ахуе - Как он мог без остановки записать вокал на 9 минут в треке \"Перезвон\".","Впервые за 2 года детально поработал в новом релизе \"Лирика Житухи\" над текстом, записью вокала и сведением с битом – а раньше сразу во время записи выдумывал с головы.","Песня \"115 причин не ехать в Выборг\" была основана на реальных событиях"],"art_ms_dolboeb_1794211002271":["Какой то конченый долбоеб записывает полную хуйню"]},"artistGradients":{"mc_geich":"from-amber-600 via-orange-950 to-zinc-950","mc_makaka":"from-sky-600 via-blue-950 to-zinc-950","mc_ezdit":"from-amber-600 via-orange-950 to-zinc-950","art_ms_dolboeb_1794211002271":"from-emerald-600 via-teal-900 to-zinc-950"},"artistIcons":{"mc_geich":"fa-user-astronaut","mc_makaka":"fa-crown","mc_ezdit":"fa-gauge-high","art_ms_dolboeb_1794211002271":"fa-fire"},"customArtists":[{"id":"mc_geich","name":"МС ГЕИЧ","role":"Рэп","gradient":"from-amber-600 via-orange-950 to-zinc-950","icon":"fa-user-astronaut","avatarFile":"avatars/mc_geich.jpg","bio":"Российский рэп исполнитель, продюсер, контентмейкер. Стал популярен благодаря \"Элиты\" Татьяны Леонидовны. Писал рофленные текста про Ахмада и себя. Продюсировал МС МАКАКУ.","facts":["Брал биты с интернета, писал на микрофон наушников, склепал биты и текста в Movavi - Вот это нихуя себе","Совмещает реальность с рофлом - Получилось круто","Спустя 2 года вернулся к прежнему контентмейкингу, исполнению и продюсерству."],"isCustom":true,"createdAt":1793576408969,"bannerFile":"banners/mc_geich2.jpg"},{"id":"mc_makaka","name":"МС МАКАКА","role":"Рэп","gradient":"from-sky-600 via-blue-950 to-zinc-950","icon":"fa-crown","avatarFile":"avatars/mc_makaka.jpg","bio":"МС МАКАКА — самая взрывная энергия объединения Dark Music. Король школьного и дворового русского рэпа. Стал популярен в школе благодаря его продюсерам Максиму и Алексею. Обрёл известность в 2023 году после выхода первого альбома \"ЗАГЕЕВ\".","facts":["Записывает вокал с одного дубля, чтобы сохранить максимальную живую подачу.","Давал концерты в школе: классы, туалет, коридор за 10 рублей.","Треки записывал в подъезде, в школьном туалете и на улице за электрической будкой.","Совмещает реальность с рофлом - Вот это нихуя себе","Трек \"Маша ебанулась\" получился благодаря Маше: Она реально на уроке химии упала со стула.","Текста придумывали не только продюсеры, но и помогали одноклассники!","Самая тонкая лирика героя, которая только могла быть!"],"isCustom":true,"createdAt":1793576412861,"bannerFile":"banners/mc_makaka2.jpg"},{"id":"mc_ezdit","name":"МС ЕЗДИТЬ","role":"Рэп","gradient":"from-amber-600 via-orange-950 to-zinc-950","icon":"fa-gauge-high","avatarFile":"avatars/mc_ezdittttt3.jpg","bio":"Питерский рэп-исполнитель. Его главная фишка - записать вокал, одновременно выдумывая текст из головы. Все треки не имеют определённого смысла - и так нормально.","facts":["Его главная фишка - записать вокал, одновременно выдумывая текст из головы.","Все треки не имеют определённого смысла - и так нормально.","Даже Бетховен в ахуе - Как он мог без остановки записать вокал на 9 минут в треке \"Перезвон\".","Впервые за 2 года детально поработал в новом релизе \"Лирика Житухи\" над текстом, записью вокала и сведением с битом – а раньше сразу во время записи выдумывал с головы.","Песня \"115 причин не ехать в Выборг\" была основана на реальных событиях"],"isCustom":true,"createdAt":1793576432923,"bannerFile":"banners/mc_ezdit4.jpg"},{"id":"art_ms_dolboeb_1794211002271","name":"МС ДОЛБОЁБ","role":"Хуйня","gradient":"from-emerald-600 via-teal-900 to-zinc-950","icon":"fa-fire","avatarFile":"avatars/dolboeb.jpg","bannerFile":"banners/dolboeb2.jpg","bio":"Какой то конченый долбоеб записывает полную хуйню","facts":["Какой то конченый долбоеб записывает полную хуйню"],"isCustom":true,"createdAt":1794211002271}],"customAlbums":[{"id":"alb_1794065945442","title":"115 причин не ехать в Выборг","artistId":"mc_ezdit","type":"СИНГЛ","year":2026,"coverFile":"covers/alb_115__________________________1794065944373.jpg","gradient":"from-emerald-600 via-teal-900 to-zinc-950","isExplicit":true},{"isExplicit":true,"year":2023,"coverFile":"covers/alb_zageev.jpg","title":"ЗАГЕЕВ","gradient":"from-emerald-600 via-teal-900 to-zinc-950","type":"АЛЬБОМ","artistId":"mc_makaka","id":"alb_1792597638805"},{"year":2024,"gradient":"from-rose-600 via-red-900 to-zinc-950","isExplicit":true,"artistId":"mc_ezdit","id":"alb_1792604400709","type":"АЛЬБОМ","title":"Мертворождённые","coverFile":"covers/alb_mertvorozdennye.jpg"},{"id":"alb_1793566754812","title":"Лирика Житухи","artistId":"mc_ezdit","featArtistId":"mc_geich","type":"СИНГЛ","year":2026,"isExplicit":true,"coverFile":"covers/alb_sosiska.jpg","gradient":"from-rose-600 via-red-900 to-zinc-950"},{"id":"alb_1794211260336","title":"Кто пчелок уважает","artistId":"art_ms_dolboeb_1794211002271","featArtistId":"","type":"СИНГЛ","year":2026,"isExplicit":false,"coverFile":"covers/alb_pchelka.jpg","gradient":"from-emerald-600 via-teal-900 to-zinc-950"}],"customTracks":[{"id":"trk_1794211260337","title":"Кто пчелок уважает","artistId":"art_ms_dolboeb_1794211002271","featArtistId":"","albumId":"alb_1794211260336","filePath":"tracks/mc_dolboeb/lv_0_20261109104108.mp3","coverFile":"covers/alb_pchelka.jpg","duration":"12:16","year":2026,"isNew":true,"isExplicit":false,"createdAt":1794211260337},{"id":"trk_1794062482767","title":"115 причин не ехать в Выборг","artistId":"mc_ezdit","albumId":"alb_1794065945442","filePath":"tracks/mc_ezdit/Untitled-Bounce.mp3","coverFile":"covers/Ночная операция отклонена.png","duration":"2:27","year":2026,"isNew":true,"isExplicit":true,"createdAt":1794062482768},{"id":"trk_1793566754812","title":"Лирика Житухи","artistId":"mc_ezdit","featArtistId":"mc_geich","albumId":"alb_1793566754812","filePath":"tracks/mc_ezdit/ЛИРИКА ЖИТУХИ.MP3","coverFile":"","duration":"2:57","year":2026,"isNew":false,"isExplicit":true,"createdAt":1793566754812},{"id":"trk_1792613045145","title":"Я","albumId":"","year":2024,"isExplicit":true,"duration":"1:24","isNew":false,"filePath":"tracks/mc_geich/Геич - Я.mp3","coverFile":"covers/alb_ya.JPG","artistId":"mc_geich","createdAt":1792613045145},{"isNew":false,"coverFile":"covers/alb_ahmad.JPG","id":"trk_1792612989945","createdAt":1792612989945,"filePath":"tracks/mc_geich/Геич - Ахмад.mp3","year":2024,"artistId":"mc_geich","isExplicit":true,"title":"Ахмад","albumId":"","duration":"0:55"},{"year":2023,"title":"Про продюсеров","coverFile":"covers/alb_prod.jpg","createdAt":1792612900589,"duration":"0:37","isExplicit":true,"isNew":false,"id":"trk_1792612900589","filePath":"tracks/mc_makaka/МС Макака - Про продюсеров.mp3","artistId":"mc_makaka","albumId":""},{"isNew":false,"id":"trk_1792597676680","duration":"2:29","createdAt":1792597676680,"isExplicit":true,"year":2023,"coverFile":"","filePath":"tracks/mc_makaka/МС Макака - Маша ебанулась.mp3","title":"Маша ебанулась","artistId":"mc_makaka","albumId":"alb_1792597638805"},{"title":"Милена спрыгнула с окна","year":2023,"filePath":"tracks/mc_makaka/МС_Макака_Милена_спрыгнула_с_окна.mp3","artistId":"mc_makaka","id":"trk_1792605310798","isExplicit":true,"createdAt":1792605310798,"albumId":"alb_1792597638805","isNew":false,"coverFile":"","duration":"2:00"},{"artistId":"mc_makaka","year":2023,"coverFile":"","title":"Моя любовь","filePath":"tracks/mc_makaka/МС Макака - Моя любовь.mp3","albumId":"alb_1792597638805","createdAt":1792605485661,"duration":"1:25","isExplicit":true,"id":"trk_1792605485661","isNew":false},{"duration":"1:50","title":"Загеев","id":"trk_1792611847469","albumId":"alb_1792597638805","artistId":"mc_makaka","year":2023,"isExplicit":true,"isNew":false,"coverFile":"","filePath":"tracks/mc_makaka/МС Макака - Загеев.mp3","createdAt":1792611847469},{"isNew":false,"duration":"1:48","year":2023,"isExplicit":true,"filePath":"tracks/mc_makaka/МС Макака - Не еби мне мозги.mp3","createdAt":1792611895502,"artistId":"mc_makaka","coverFile":"","title":"Не еби мне мозги","albumId":"alb_1792597638805","id":"trk_1792611895502"},{"duration":"2:18","id":"trk_1792611936565","title":"Волшебная бутылочка","isNew":false,"artistId":"mc_makaka","createdAt":1792611936565,"filePath":"tracks/mc_makaka/МС Макака - Волшебная бутылочка.mp3","year":2023,"albumId":"alb_1792597638805","isExplicit":true,"coverFile":""},{"isNew":false,"duration":"1:05","year":2024,"isExplicit":true,"filePath":"tracks/mc_ezdit/МС Ездить Что делать вегодня....mp3","createdAt":1792605138686,"artistId":"mc_ezdit","coverFile":"","title":"Что делать сегодня","albumId":"alb_1792604400709","id":"trk_1792605138686"},{"filePath":"tracks/mc_ezdit/МС Ездить Протухшое яйцо.mp3","artistId":"mc_ezdit","isExplicit":false,"title":"Протухшое яйцо","id":"trk_1792605088772","albumId":"alb_1792604400709","createdAt":1792605088772,"coverFile":"","duration":"1:05","year":2024,"isNew":false},{"duration":"1:05","createdAt":1792605048746,"coverFile":"","albumId":"alb_1792604400709","title":"Прогулка по улице","filePath":"tracks/mc_ezdit/МС Ездить Прогулка по улице.mp3","isExplicit":true,"id":"trk_1792605048746","artistId":"mc_ezdit","year":2024,"isNew":false},{"isExplicit":true,"duration":"1:05","createdAt":1792605018896,"id":"trk_1792605018896","coverFile":"","title":"Отец детей из говна","albumId":"alb_1792604400709","filePath":"tracks/mc_ezdit/МС Ездить Отец детей из говна.mp3","artistId":"mc_ezdit","isNew":false,"year":2024},{"year":2024,"title":"Нюхать клей","artistId":"mc_ezdit","filePath":"tracks/mc_ezdit/МС Ездить Нюхать клей.mp3","isExplicit":true,"duration":"1:05","id":"trk_1792604909501","isNew":false,"createdAt":1792604909501,"albumId":"alb_1792604400709","coverFile":""},{"isExplicit":false,"id":"trk_1792604765920","coverFile":"","filePath":"tracks/mc_ezdit/МС Ездить Мёртвый Туолет.mp3","createdAt":1792604765920,"isNew":false,"artistId":"mc_ezdit","year":2024,"title":"Мёртвый Туолет","albumId":"alb_1792604400709","duration":"1:05"},{"isNew":false,"duration":"1:13","year":2024,"isExplicit":true,"filePath":"tracks/mc_ezdit/МС Ездить Ленин наш батюшка (Каломенская).mp3","createdAt":1792604659532,"artistId":"mc_ezdit","coverFile":"","title":"Ленин наш батюшка (Коломенская)","albumId":"alb_1792604400709","id":"trk_1792604659532"},{"isNew":false,"albumId":"alb_1792604400709","artistId":"mc_ezdit","createdAt":1792604538770,"filePath":"tracks/mc_ezdit/МС Ездить Кто в говнище....mp3","isExplicit":true,"coverFile":"","id":"trk_1792604538770","year":2024,"duration":"1:05","title":"Кто в говнище"},{"year":2026,"title":"МАМА ПАПА","isExplicit":true,"duration":"2:55","albumId":"","isNew":false,"id":"trk_1792597878782","artistId":"mc_ezdit","coverFile":"covers/alb_mamapapa.jpg","filePath":"tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3","createdAt":1792597878782},{"title":"Шляпка гриба","filePath":"tracks/mc_makaka/МС Макака - Шляпка гриба.mp3","createdAt":1792612000839,"artistId":"mc_makaka","coverFile":"","year":2023,"id":"trk_1792612000839","isExplicit":true,"isNew":false,"duration":"2:01","albumId":"alb_1792597638805"}],"customVideos":[{"id":"vid_1794420741450","title":"115 причин не ехать в Выборг","artistId":"mc_ezdit","featArtistId":"","year":2026,"previewFile":"covers/viborg_yt.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/h-FZpeTxgNc?si=yKKnXQrENm8KqaD4\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:27","isExplicit":true,"createdAt":1794420741450},{"id":"vid_1793814480289","title":"Волшебная бутылочка","artistId":"mc_makaka","featArtistId":"","year":2023,"previewFile":"covers/clip_mcmakaka.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/TRWbULj2nVA?si=InwsAfGQPvOGYlNP\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:23","isExplicit":true,"createdAt":1793814480289},{"id":"vid_1793567359361","title":"Лирика Житухи","artistId":"mc_ezdit","year":2026,"previewFile":"covers/alb_rkn.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/f4ocRn42FcU?si=acqaj-mIwZdBkhKt\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:57","isExplicit":true,"createdAt":1793567359361,"featArtistId":"mc_geich"},{"id":"vid_1793051455024","title":"ПЕРЕЗВОН","artistId":"mc_ezdit","year":2026,"previewFile":"covers/alb_perezvon.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/Oa6z5XOWFMY?si=ty6zUllX2tlpR0SY\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"9:48","isExplicit":false,"createdAt":1793051455024},{"id":"vid_1793051361313","title":"МАМА ПАПА","artistId":"mc_ezdit","year":2026,"previewFile":"covers/alb_mamapapa.jpg","videoSource":"<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/ELoWJ9hkM-E?si=Stk1AqNGWMmSSAoF\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>","duration":"2:55","isExplicit":true,"createdAt":1793051361313}],"customNews":[{"id":"news_1794211490281","title":"Новоиспеченный","targetId":"art_ms_dolboeb_1794211002271","dateText":"09.11.26","imageFile":"avatars/dolboeb.jpg","content":"Вышел новый долбоёб с новым треком. Дословно - МС ДОЛБОЁБ","createdAt":1794211490282},{"id":"news_1794064715382","title":"Новый релиз от МС ЕЗДИТЬ","targetId":"app","dateText":"07.11.26","imageFile":"","content":"Вышел новый трек, кажется Олег Бахчисарай возвращает прайм \"Мертворождённых\". Всем слушать ❤️","createdAt":1794064715382},{"id":"news_1793575928947","title":"Новый релиз","targetId":"app","dateText":"02.11.26","imageFile":"","content":"Вышел новый релиз от МС ЕЗДИТЬ и МС ГЕИЧ - Лирика Житухи.\n\nИсполнители детально поработали над треком, также МС ГЕИЧ вернулся спустя 2 года к исполнению композиций и продюсерству.","createdAt":1793575928947}],"deletedCustomIds":["alb_1792597596794","alb_1793176376242","trk_1793176376243","art_eunrrenkrpkikprr_1793264041633","art_ms_dolboeb_1793263987131","mc_oparysh","trk_1792603726620","art_ms_oparysh_1793609173461","alb_1793609112638","news_1793576344447","alb_1793291266274","trk_1793291266274","MCTEST"],"systemPushBroadcast":{"id":"","title":"Обновите версию приложения","message":"Скоро новая версия выйдет в GitHub. Старые версии заблокированы.","imageFile":"logo.png","active":false,"createdAt":1794307894633},"tempBroadcast":{"id":"","title":"Объявление Dark Music","message":"Некоторые клипы получится посмотреть только с VPN - потому что эти клипы транслируются через YouTube.","active":false,"createdAt":1793615799053},"pinnedBroadcast":{"id":"","title":"Ведутся технические работы","message":"Временно возможны перебои в работе приложения.","active":false,"updatedAt":1794307891426},"forceUpdate":{"active":true,"requiredVersion":4.5,"blockedVersions":[1,2,3,3.1,4,4.1,4.2,4.3,4.4],"downloadUrl":"https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6","message":"Данная версия больше не работает. Установите новую версию v4.6 по кнопке ниже.","updatedAt":1796200000000},"whatsNew":{"id":"wn_1796200000000","title":"Что нового в v4.6?","content":"🎄 НОВАЯ ВЕРСИЯ DARK MUSIC v4.6!\n• Новогодний ивент «Новогодний Дроп Dark Music»: таймер до Нового года, треки-подарки от лейбла и музыкальные задания со статусами слушателя.\n• Обновлён главный блок Dark Music: простое включение и выключение музыки.\n• Новая кнопка «Настройки»: расширенный 10-полосный эквалайзер (Сильные басы, Рэп, Фонк, Клуб, Вокал, Рок, Ночной + ручная настройка), плавный переход между треками (Crossfade с ползунком) и информация о версии приложения.\n• Заблокированы устаревшие версии ниже 4.5.","version":4.6,"active":true,"updatedAt":1796200000000},"updatedAt":1796200000000};
+        window.__APP_BUILD_VERSION__ = 4.6;
         /*__BAKED_VAULT_END__*/
 
-        // Защищённое криптографическое ядро Dark Music v4.5 (512KB Memory-Hard ARX-Sponge KDF + ChaCha20-CBC + 256-bit MAC + Sealed DOM Vault)
+        // Защищённое криптографическое ядро Dark Music v4.6 (512KB Memory-Hard ARX-Sponge KDF + ChaCha20-CBC + 256-bit MAC + Sealed DOM Vault)
         let enteredPin = "";
         const {
             _verifyAccessDigest,
@@ -7157,8 +7785,8 @@
         let githubBranch = BUILTIN_GITHUB_BRANCH;
         let githubPersonalToken = "";
 
-        // Текущая версия установленного файла приложения (новая версия v4.5; блокируются все версии ниже 4.5)
-        const APP_FILE_BUILD_VERSION = 4.5;
+        // Текущая версия установленного файла приложения (новая версия v4.6; блокируются все версии ниже 4.5)
+        const APP_FILE_BUILD_VERSION = 4.6;
         const MIN_SUPPORTED_APP_VERSION = 4.5;
         window.__APP_BUILD_VERSION__ = Math.max(Number(window.__APP_BUILD_VERSION__) || APP_FILE_BUILD_VERSION, APP_FILE_BUILD_VERSION);
         let currentAppBuildVersion = window.__APP_BUILD_VERSION__;
@@ -7167,8 +7795,8 @@
         let systemPushData = { id: "", title: "", message: "", imageFile: "logo.png", active: false, createdAt: 0 };
         let tempBroadcastData = { id: "", title: "", message: "", active: false, createdAt: 0 };
         let pinnedBroadcastData = { id: "", title: "", message: "", active: false, updatedAt: 0 };
-        let forceUpdateData = { active: true, requiredVersion: MIN_SUPPORTED_APP_VERSION, blockedVersions: [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4], downloadUrl: "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5", message: "Данная версия больше не работает. Установите новую версию v4.5 по кнопке ниже.", updatedAt: 0 };
-        let whatsNewData = { id: "", title: "Что нового в v4.5?", content: "", version: 4.5, active: false, updatedAt: 0 };
+        let forceUpdateData = { active: true, requiredVersion: MIN_SUPPORTED_APP_VERSION, blockedVersions: [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4], downloadUrl: "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6", message: "Данная версия больше не работает. Установите новую версию v4.6 по кнопке ниже.", updatedAt: 0 };
+        let whatsNewData = { id: "", title: "Что нового в v4.6?", content: "", version: 4.6, active: false, updatedAt: 0 };
 
         let tempBroadcastTimeout = null;
         let tempBroadcastInterval = null;
@@ -8013,7 +8641,7 @@
             }
 
             const forceModal = document.getElementById("forceUpdateModal");
-            const reqVer = Number(forceUpdateData?.requiredVersion) || 4.5;
+            const reqVer = Number(forceUpdateData?.requiredVersion) || MIN_SUPPORTED_APP_VERSION;
             const isOutdated = isCurrentAppVersionOutdated();
             const hdrVerBadge = document.getElementById("headerAppVersionBadge");
             if (hdrVerBadge) {
@@ -8022,6 +8650,14 @@
             const deskVerBadge = document.getElementById("deskAppVersionBadge");
             if (deskVerBadge) {
                 deskVerBadge.textContent = `v${currentAppBuildVersion.toFixed(1)}`;
+            }
+            const settingsVerBadge = document.getElementById("settingsAppVersionBadge");
+            if (settingsVerBadge) {
+                settingsVerBadge.textContent = `v${currentAppBuildVersion.toFixed(1)}`;
+            }
+            const settingsSub = document.getElementById("settingsAppMetaSubtitle");
+            if (settingsSub) {
+                settingsSub.textContent = `Официальное музыкальное приложение • Версия ${currentAppBuildVersion.toFixed(1)}`;
             }
 
             if (forceModal) {
@@ -8040,15 +8676,18 @@
                     }
                     if (typeof closePinModal === "function") closePinModal();
                     if (typeof closeThemeSelectorModal === "function") closeThemeSelectorModal();
+                    if (typeof closeSettingsModal === "function") closeSettingsModal();
+                    if (typeof closeNewYearEventModal === "function") closeNewYearEventModal();
                     if (typeof closeVideoPlayerModal === "function") closeVideoPlayerModal();
                     if (typeof closeFullPlayer === "function") closeFullPlayer();
+                    if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
 
                     const msgEl = document.getElementById("forceUpdateMessage");
                     const btnEl = document.getElementById("forceUpdateDownloadBtn");
                     const cacheBtnEl = document.getElementById("forceUpdateCacheBtn");
                     const verBadge = document.getElementById("forceUpdateVersionBadge");
 
-                    const latestVer = Math.max(APP_FILE_BUILD_VERSION, reqVer, 4.5);
+                    const latestVer = Math.max(APP_FILE_BUILD_VERSION, reqVer, 4.6);
                     if (msgEl) {
                         msgEl.textContent = forceUpdateData.message || `Ваша версия приложения устарела. Скачайте новую версию v${latestVer.toFixed(1)} для продолжения прослушивания.`;
                     }
@@ -8951,14 +9590,14 @@
                     await Promise.all(keys.map(k => caches.delete(k)));
                 }
             } catch (e) {}
-            const targetVer = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || 4.5, 4.5);
+            const targetVer = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || MIN_SUPPORTED_APP_VERSION, APP_FILE_BUILD_VERSION);
             const baseUrl = window.location.href.split("?")[0].split("#")[0];
             window.location.replace(`${baseUrl}?v=${targetVer.toFixed(1)}&_cb=${Date.now()}`);
         }
 
         function resolveForceUpdateDownloadUrlRuntime() {
             const cleanRepo = (githubRepoPath || BUILTIN_GITHUB_REPO).replace(/^\/+|\/+$/g, "") || "EzzO4ka/darkmusic";
-            const targetVer = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || 4.5, 4.5);
+            const targetVer = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || MIN_SUPPORTED_APP_VERSION, APP_FILE_BUILD_VERSION);
             const raw = (forceUpdateData && typeof forceUpdateData.downloadUrl === "string") ? forceUpdateData.downloadUrl.trim() : "";
             if (/^https?:\/\//i.test(raw)) {
                 if (targetVer >= 4.5 && /v\.4\.[0-4]\b/i.test(raw)) {
@@ -8970,7 +9609,7 @@
         }
 
         function triggerSmartAppUpdate(event) {
-            const targetVer = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || 4.5, 4.5);
+            const targetVer = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || MIN_SUPPORTED_APP_VERSION, APP_FILE_BUILD_VERSION);
             const finalUrl = resolveForceUpdateDownloadUrlRuntime();
             const btnEl = document.getElementById("forceUpdateDownloadBtn");
             if (btnEl) {
@@ -9014,7 +9653,7 @@
         }
 
         function buildUpdatedIndexHtmlString() {
-            const nextVersion = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || 4.5, 4.5);
+            const nextVersion = Math.max(currentAppBuildVersion, Number(forceUpdateData?.requiredVersion) || MIN_SUPPORTED_APP_VERSION, APP_FILE_BUILD_VERSION);
             const payload = buildFullSyncPayload();
             const docClone = document.documentElement.cloneNode(true);
             const titleEl = docClone.querySelector("title");
@@ -9042,7 +9681,7 @@
                     }
                 }
             });
-            ["pinModal", "editModal", "deleteConfirmModal", "trackActionsModal", "playerModal", "videoPlayerModal", "whatsNewModal", "forceUpdateModal", "tempBroadcastToast", "pinnedBroadcastBanner", "themeSelectorModal"].forEach(id => {
+            ["pinModal", "editModal", "deleteConfirmModal", "trackActionsModal", "playerModal", "videoPlayerModal", "whatsNewModal", "forceUpdateModal", "tempBroadcastToast", "pinnedBroadcastBanner", "themeSelectorModal", "settingsModal", "newYearEventModal"].forEach(id => {
                 const el = docClone.querySelector(`#${id}`);
                 if (el) {
                     el.classList.add("hidden");
@@ -9136,6 +9775,10 @@
             if (hdrVerBdg) hdrVerBdg.textContent = `v${nextVersion.toFixed(1)}`;
             const dskVerBdg = docClone.querySelector("#deskAppVersionBadge");
             if (dskVerBdg) dskVerBdg.textContent = `v${nextVersion.toFixed(1)}`;
+            const setVerBdg = docClone.querySelector("#settingsAppVersionBadge");
+            if (setVerBdg) setVerBdg.textContent = `v${nextVersion.toFixed(1)}`;
+            const setMetaSub = docClone.querySelector("#settingsAppMetaSubtitle");
+            if (setMetaSub) setMetaSub.textContent = `Официальная сборка • Версия ${nextVersion.toFixed(1)}`;
             const tokInp = docClone.querySelector("#githubTokenInput");
             if (tokInp) tokInp.setAttribute("value", "");
 
@@ -9179,7 +9822,7 @@
 
         async function _executePushBakedIndexHtmlToGitHubRepo(showMessage = true) {
             if (window.__PLAYWRIGHT_TEST_MODE__) {
-                if (showMessage) showToast("Тестовый режим: index.html v4.5 проверен ✓", "СИНХРОНИЗАЦИЯ");
+                if (showMessage) showToast(`Тестовый режим: index.html v${APP_FILE_BUILD_VERSION.toFixed(1)} проверен ✓`, "СИНХРОНИЗАЦИЯ");
                 return true;
             }
             const cleanRepo = (githubRepoPath || BUILTIN_GITHUB_REPO).replace(/^\/+|\/+$/g, "");
@@ -9580,8 +10223,12 @@
         // Фоновый Web Audio API синтезатор полностью отключён, чтобы никогда не накладываться на песни
         let usingSynthFallback = false;
 
-        const audioEl = document.getElementById("audioElement");
-        const preloadAudioEl = document.getElementById("preloadAudioElement");
+        const audioDeckA = document.getElementById("audioElement");
+        const audioDeckB = document.getElementById("preloadAudioElement");
+        let audioEl = audioDeckA;
+        let preloadAudioEl = audioDeckB;
+        let currentMasterVolume = 1.0;
+        let isMasterAudioMuted = false;
 
         // =========================================================================
         // ЛИЧНОЕ ИЗБРАННОЕ (ЛОКАЛЬНО НА УСТРОЙСТВЕ СЛУШАТЕЛЯ)
@@ -9648,6 +10295,9 @@
             renderArtistFilterPills();
             if (activeArtistFilter === "favorites") {
                 renderHomeTracks();
+            }
+            if (typeof syncNewYearEventUI === "function") {
+                syncNewYearEventUI();
             }
             if (trk) {
                 showToast(
@@ -11461,6 +12111,7 @@
         function playTrackById(trackId, contextType = null, contextId = null, forcePlay = false) {
             if (isCurrentAppVersionOutdated()) {
                 isPlaying = false;
+                if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
                 try { audioEl.pause(); } catch (e) {}
                 stopSynthFallback();
                 applyBroadcastAndForceUpdateUI();
@@ -11500,6 +12151,7 @@
                 return;
             }
 
+            if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
             isTransitioningTrack = true;
             isUserScrubbingSeek = false;
             _pendingRestoreTime = 0;
@@ -11508,10 +12160,17 @@
             isPlaying = true;
             usingSynthFallback = false;
 
+            if (typeof recordNewYearTrackPlayed === "function") {
+                recordNewYearTrackPlayed(trackId);
+            }
+
             // Обновляем заголовок документа и атрибут title у audio — мобильные ОС используют их для экрана блокировки
             document.title = `${track.title} — ${artistsLabel}`;
             audioEl.title = `${track.title} — ${artistsLabel}`;
             audioEl.setAttribute("title", `${track.title} — ${artistsLabel}`);
+            audioEl.muted = isMasterAudioMuted;
+            audioEl.volume = isMasterAudioMuted ? 0 : currentMasterVolume;
+            if (typeof setDeckCrossfadeGain === "function") setDeckCrossfadeGain(audioEl, 1);
 
             // Используем прямой HTTPS URL (без blob:), чтобы Android и iOS распознавали поток как основной музыкальный плеер
             if (!isSameAudioSrc) {
@@ -11591,6 +12250,7 @@
         }
 
         function prepareAndPreloadNextTrack() {
+            if (typeof activeCrossfade !== "undefined" && activeCrossfade) return;
             queuedNextTrackId = pickNextTrackId();
             if (!queuedNextTrackId) return;
             const nextTrk = TRACKS.find(t => t.id === queuedNextTrackId);
@@ -11620,6 +12280,7 @@
                     updateTrackRowsPlayState();
                 }],
                 ["pause", () => {
+                    if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade(true);
                     isPlaying = false;
                     audioEl.pause();
                     updatePlayerUI();
@@ -11789,106 +12450,126 @@
             }
         }
 
-        audioEl.addEventListener("loadedmetadata", () => {
-            if (_pendingRestoreTime > 0 && audioEl.duration && isFinite(audioEl.duration)) {
-                try {
-                    audioEl.currentTime = Math.min(_pendingRestoreTime, Math.max(0, audioEl.duration - 0.5));
-                    updateProgressUI(audioEl.currentTime, audioEl.duration);
-                } catch (e) {}
-                _pendingRestoreTime = 0;
-            }
-            updateMediaSessionMetadata();
-            updateMediaSessionPositionState();
-        });
+        function attachDeckAudioListeners(deckEl) {
+            if (!deckEl) return;
 
-        audioEl.addEventListener("canplay", () => {
-            if (isPlaying) {
+            deckEl.addEventListener("loadedmetadata", () => {
+                if (deckEl !== audioEl) return;
+                if (_pendingRestoreTime > 0 && deckEl.duration && isFinite(deckEl.duration)) {
+                    try {
+                        deckEl.currentTime = Math.min(_pendingRestoreTime, Math.max(0, deckEl.duration - 0.5));
+                        updateProgressUI(deckEl.currentTime, deckEl.duration);
+                    } catch (e) {}
+                    _pendingRestoreTime = 0;
+                }
                 updateMediaSessionMetadata();
                 updateMediaSessionPositionState();
-            }
-        });
+            });
 
-        audioEl.addEventListener("play", () => {
-            if (isCurrentAppVersionOutdated()) {
-                isPlaying = false;
-                try { audioEl.pause(); } catch (e) {}
-                stopSynthFallback();
-                applyBroadcastAndForceUpdateUI();
-                return;
-            }
-            isPlaying = true;
-            updatePlayerUI();
-            updateTrackRowsPlayState();
-            updateMediaSessionMetadata();
-        });
-
-        audioEl.addEventListener("playing", () => {
-            isTransitioningTrack = false;
-            isPlaying = true;
-            updatePlayerUI();
-            updateTrackRowsPlayState();
-            updateMediaSessionMetadata();
-            updateMediaSessionPositionState();
-        });
-
-        audioEl.addEventListener("pause", () => {
-            saveLastPlayerStateToStorage();
-            // Игнорируем техническое событие pause при окончании трека или переключении на следующий в фоне
-            const nearEnd = audioEl.duration && isFinite(audioEl.duration) && (audioEl.currentTime >= audioEl.duration - 0.45);
-            if (audioEl.ended || isTransitioningTrack || nearEnd) {
-                return;
-            }
-            isPlaying = false;
-            updatePlayerUI();
-            updateTrackRowsPlayState();
-            syncNativeAndroidBridge();
-            if ("mediaSession" in navigator) {
-                try { navigator.mediaSession.playbackState = "paused"; } catch (e) {}
-            }
-        });
-
-        window.addEventListener("beforeunload", () => {
-            saveLastPlayerStateToStorage();
-        });
-
-        audioEl.addEventListener("seeked", () => {
-            updateMediaSessionPositionState();
-        });
-
-        audioEl.addEventListener("error", () => {
-            console.warn("Не удалось загрузить аудиофайл:", audioEl.src);
-            isTransitioningTrack = false;
-        });
-
-        audioEl.addEventListener("timeupdate", () => {
-            const cur = audioEl.currentTime || 0;
-            const dur = audioEl.duration || 165;
-            updateProgressUI(cur, dur);
-
-            const now = Date.now();
-            if (now - lastPositionStateUpdate > 1500) {
-                lastPositionStateUpdate = now;
-                saveLastPlayerStateToStorage();
-                if (isPlaying && cur > 0.05) {
+            deckEl.addEventListener("canplay", () => {
+                if (deckEl !== audioEl) return;
+                if (isPlaying) {
                     updateMediaSessionMetadata();
                     updateMediaSessionPositionState();
                 }
-            }
-        });
+            });
 
-        audioEl.addEventListener("ended", () => {
-            isTransitioningTrack = true;
-            if (isRepeat) {
-                audioEl.currentTime = 0;
-                audioEl.play().then(() => {
-                    isTransitioningTrack = false;
-                    updateMediaSessionPositionState();
-                }).catch(() => {
-                    isTransitioningTrack = false;
-                });
-            } else {
-                nextTrack();
-            }
+            deckEl.addEventListener("play", () => {
+                if (deckEl !== audioEl) return;
+                if (isCurrentAppVersionOutdated()) {
+                    isPlaying = false;
+                    if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
+                    try { deckEl.pause(); } catch (e) {}
+                    stopSynthFallback();
+                    applyBroadcastAndForceUpdateUI();
+                    return;
+                }
+                isPlaying = true;
+                updatePlayerUI();
+                updateTrackRowsPlayState();
+                updateMediaSessionMetadata();
+            });
+
+            deckEl.addEventListener("playing", () => {
+                if (deckEl !== audioEl) return;
+                isTransitioningTrack = false;
+                isPlaying = true;
+                updatePlayerUI();
+                updateTrackRowsPlayState();
+                updateMediaSessionMetadata();
+                updateMediaSessionPositionState();
+            });
+
+            deckEl.addEventListener("pause", () => {
+                if (deckEl !== audioEl) return;
+                saveLastPlayerStateToStorage();
+                // Игнорируем техническое событие pause при окончании трека или переключении на следующий в фоне
+                const nearEnd = deckEl.duration && isFinite(deckEl.duration) && (deckEl.currentTime >= deckEl.duration - 0.45);
+                if (deckEl.ended || isTransitioningTrack || nearEnd) {
+                    return;
+                }
+                isPlaying = false;
+                updatePlayerUI();
+                updateTrackRowsPlayState();
+                syncNativeAndroidBridge();
+                if ("mediaSession" in navigator) {
+                    try { navigator.mediaSession.playbackState = "paused"; } catch (e) {}
+                }
+            });
+
+            deckEl.addEventListener("seeked", () => {
+                if (deckEl !== audioEl) return;
+                updateMediaSessionPositionState();
+            });
+
+            deckEl.addEventListener("error", () => {
+                if (deckEl !== audioEl) return;
+                console.warn("Не удалось загрузить аудиофайл:", deckEl.src);
+                isTransitioningTrack = false;
+            });
+
+            deckEl.addEventListener("timeupdate", () => {
+                if (deckEl !== audioEl) return;
+                const cur = deckEl.currentTime || 0;
+                const dur = deckEl.duration || 165;
+                updateProgressUI(cur, dur);
+                if (typeof maybeTriggerCrossfadeNow === "function") {
+                    maybeTriggerCrossfadeNow(cur, deckEl.duration);
+                }
+
+                const now = Date.now();
+                if (now - lastPositionStateUpdate > 1500) {
+                    lastPositionStateUpdate = now;
+                    saveLastPlayerStateToStorage();
+                    if (isPlaying && cur > 0.05) {
+                        updateMediaSessionMetadata();
+                        updateMediaSessionPositionState();
+                    }
+                }
+            });
+
+            deckEl.addEventListener("ended", () => {
+                if (deckEl !== audioEl) return;
+                isTransitioningTrack = true;
+                if (isRepeat) {
+                    deckEl.currentTime = 0;
+                    deckEl.play().then(() => {
+                        isTransitioningTrack = false;
+                        updateMediaSessionPositionState();
+                    }).catch(() => {
+                        isTransitioningTrack = false;
+                    });
+                } else {
+                    nextTrack();
+                }
+            });
+        }
+
+        attachDeckAudioListeners(audioDeckA);
+        attachDeckAudioListeners(audioDeckB);
+
+        window.addEventListener("beforeunload", () => {
+            saveLastPlayerStateToStorage();
         });
 
         function startSynthFallback() {
@@ -11903,6 +12584,7 @@
         function togglePlay() {
             if (isCurrentAppVersionOutdated()) {
                 isPlaying = false;
+                if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
                 try { audioEl.pause(); } catch (e) {}
                 stopSynthFallback();
                 applyBroadcastAndForceUpdateUI();
@@ -11919,6 +12601,10 @@
 
             isPlaying = !isPlaying;
             if (isPlaying) {
+                if (typeof ensureWebAudioBeatAnalyser === "function") ensureWebAudioBeatAnalyser();
+                if (_waveVizState.audioCtx && _waveVizState.audioCtx.state === "suspended") {
+                    _waveVizState.audioCtx.resume().catch(() => {});
+                }
                 audioEl.play().then(() => {
                     updateMediaSessionMetadata();
                     updateMediaSessionPositionState();
@@ -11926,6 +12612,7 @@
                     console.warn("Play error:", err);
                 });
             } else {
+                if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
                 audioEl.pause();
                 if ("mediaSession" in navigator) {
                     try { navigator.mediaSession.playbackState = "paused"; } catch (e) {}
@@ -11936,8 +12623,22 @@
             syncNativeAndroidBridge();
         }
 
+        function toggleHeroMusicPlayback() {
+            if (isCurrentAppVersionOutdated()) {
+                isPlaying = false;
+                applyBroadcastAndForceUpdateUI();
+                return;
+            }
+            if (!currentTrackId && TRACKS.length > 0) {
+                playTrackById(TRACKS[0].id, "all", "", true);
+                return;
+            }
+            togglePlay();
+        }
+
         function nextTrack() {
             if (TRACKS.length === 0) return;
+            if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
             isTransitioningTrack = true;
 
             while (playNextQueue.length > 0) {
@@ -11960,6 +12661,7 @@
 
         function prevTrack() {
             if (TRACKS.length === 0) return;
+            if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
             isTransitioningTrack = true;
             const pool = getPlaybackContextTracks();
             if (pool.length === 0) return;
@@ -12037,6 +12739,7 @@
         }
 
         function seekAudio(val) {
+            if (typeof cancelActiveCrossfade === "function") cancelActiveCrossfade();
             const clampedPct = Math.max(0, Math.min(100, parseFloat(val) || 0));
             const ratio = clampedPct / 100;
             const hasValidAudioDur = Boolean(audioEl && audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0);
@@ -12061,9 +12764,18 @@
         function setAudioVolume(val) {
             const clampedVal = Math.max(0, Math.min(100, parseFloat(val) || 0));
             const pct = clampedVal / 100;
-            audioEl.volume = pct;
+            currentMasterVolume = pct;
+            isMasterAudioMuted = pct === 0;
+            [audioDeckA, audioDeckB].forEach((d) => {
+                if (!d) return;
+                if (pct > 0) {
+                    d.muted = false;
+                }
+                if (!activeCrossfade || _waveVizState.audioBound) {
+                    d.volume = pct;
+                }
+            });
             if (pct > 0) {
-                audioEl.muted = false;
                 lastAudioVolumeBeforeMute = pct;
             }
             const volSlider = document.getElementById("deskVolumeSlider");
@@ -12086,17 +12798,26 @@
 
         function toggleMuteAudio() {
             const slider = document.getElementById("deskVolumeSlider");
-            if (audioEl.muted || audioEl.volume === 0) {
-                audioEl.muted = false;
+            if (audioEl.muted || currentMasterVolume === 0) {
+                isMasterAudioMuted = false;
                 const restore = lastAudioVolumeBeforeMute > 0.05 ? lastAudioVolumeBeforeMute : 0.8;
-                audioEl.volume = restore;
+                [audioDeckA, audioDeckB].forEach((d) => {
+                    if (!d) return;
+                    d.muted = false;
+                    d.volume = restore;
+                });
+                currentMasterVolume = restore;
                 if (slider) slider.value = Math.round(restore * 100);
             } else {
-                lastAudioVolumeBeforeMute = audioEl.volume || 1.0;
-                audioEl.muted = true;
+                lastAudioVolumeBeforeMute = currentMasterVolume || 1.0;
+                isMasterAudioMuted = true;
+                [audioDeckA, audioDeckB].forEach((d) => {
+                    if (!d) return;
+                    d.muted = true;
+                });
                 if (slider) slider.value = 0;
             }
-            setAudioVolume(slider ? slider.value : (audioEl.muted ? 0 : 100));
+            setAudioVolume(slider ? slider.value : (isMasterAudioMuted ? 0 : 100));
         }
 
         function updateProgressUI(cur, dur, forceSyncThumb = false) {
@@ -12130,8 +12851,15 @@
 
         function startSmoothProgressAnimationLoop() {
             const step = () => {
+                if (typeof stepActiveCrossfadeFrame === "function") {
+                    stepActiveCrossfadeFrame();
+                }
                 if (isPlaying && audioEl && !audioEl.paused && audioEl.duration && isFinite(audioEl.duration) && !isUserScrubbingSeek) {
-                    updateProgressUI(audioEl.currentTime || 0, audioEl.duration, false);
+                    const cur = audioEl.currentTime || 0;
+                    updateProgressUI(cur, audioEl.duration, false);
+                    if (typeof maybeTriggerCrossfadeNow === "function") {
+                        maybeTriggerCrossfadeNow(cur, audioEl.duration);
+                    }
                 }
                 requestAnimationFrame(step);
             };
@@ -12300,6 +13028,16 @@
             const ps5RightPlayText = document.getElementById("ps5RightPlayText");
             if (ps5RightPlayIcon) ps5RightPlayIcon.className = `fa-solid ${isPlaying ? 'fa-pause' : 'fa-play'} text-xs`;
             if (ps5RightPlayText) ps5RightPlayText.textContent = isPlaying ? "Пауза" : "Play";
+
+            // Обновление кнопки включения/выключения музыки в главном блоке Dark Music и левой панели
+            const heroToggleIcon = document.getElementById("heroMusicToggleIcon");
+            const heroToggleText = document.getElementById("heroMusicToggleText");
+            const deskWaveIcon = document.getElementById("deskSidebarWaveIcon");
+            const deskWaveLabel = document.getElementById("deskSidebarWaveLabel");
+            if (heroToggleIcon) heroToggleIcon.className = `fa-solid ${isPlaying ? 'fa-pause' : 'fa-play ml-0.5'}`;
+            if (heroToggleText) heroToggleText.textContent = isPlaying ? "Выключить музыку" : "Включить музыку";
+            if (deskWaveIcon) deskWaveIcon.className = `fa-solid ${isPlaying ? 'fa-pause' : 'fa-play'} text-xs`;
+            if (deskWaveLabel) deskWaveLabel.textContent = isPlaying ? "Dark Music • Пауза" : "Dark Music • Включить";
 
             if (heroEq) {
                 if (isPlaying) heroEq.classList.remove("eq-paused");
@@ -14796,8 +15534,14 @@
             updatePs5LiveClock();
             if (validTheme === "newyear") {
                 startNewYearSnowfall();
+                if (typeof recordNewYearThemeUsed === "function") {
+                    recordNewYearThemeUsed();
+                }
             } else {
                 stopNewYearSnowfall();
+            }
+            if (typeof drawEqualizerCurveCanvas === "function") {
+                try { drawEqualizerCurveCanvas(); } catch (e) {}
             }
 
             if (!silentToast && typeof showToast === "function") {
@@ -15076,8 +15820,833 @@
             }
         }
 
+        // =========================================================================
+        // v4.6 — 10-ПОЛОСНЫЙ ЭКВАЛАЙЗЕР, EQUAL-POWER CROSSFADE, НАСТРОЙКИ И ИВЕНТ
+        // =========================================================================
+        const AUDIO_SETTINGS_STORAGE_KEY = "dark_music_audio_settings_v46";
+        const NY_EVENT_STORAGE_KEY = "dark_music_ny_event_v46";
+
+        const EQ_BAND_CONFIGS = [
+            { freq: 32, label: "32 Гц", type: "lowshelf" },
+            { freq: 64, label: "64 Гц", type: "peaking" },
+            { freq: 125, label: "125 Гц", type: "peaking" },
+            { freq: 250, label: "250 Гц", type: "peaking" },
+            { freq: 500, label: "500 Гц", type: "peaking" },
+            { freq: 1000, label: "1 кГц", type: "peaking" },
+            { freq: 2000, label: "2 кГц", type: "peaking" },
+            { freq: 4000, label: "4 кГц", type: "peaking" },
+            { freq: 8000, label: "8 кГц", type: "peaking" },
+            { freq: 16000, label: "16 кГц", type: "highshelf" }
+        ];
+
+        const EQ_PRESET_PROFILES = [
+            { id: "flat", label: "По умолчанию", gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+            { id: "bass_boost", label: "Сильные басы", gains: [8, 7, 5, 2, 0, 0, 1, 2, 2, 1] },
+            { id: "rap", label: "Рэп / Хип-хоп", gains: [6, 5, 3, 0, -1, 1, 3, 2, 3, 4] },
+            { id: "phonk", label: "Фонк / Dark Bass", gains: [9, 7, 4, -1, -2, 0, 2, 4, 5, 3] },
+            { id: "club", label: "Клуб / Электро", gains: [5, 4, 2, 0, 1, 2, 3, 4, 4, 3] },
+            { id: "vocal", label: "Вокал / Речь", gains: [-2, -1, 0, 2, 4, 5, 4, 2, 0, -1] },
+            { id: "rock", label: "Рок / Драйв", gains: [4, 3, 1, -1, -1, 1, 3, 4, 4, 3] },
+            { id: "night", label: "Ночной", gains: [2, 1, 0, -1, 0, 0, -1, -2, -3, -4] }
+        ];
+
+        let audioSettingsState = {
+            eqEnabled: false,
+            eqPresetId: "flat",
+            eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            crossfadeEnabled: true,
+            crossfadeSeconds: 3
+        };
+
+        let _webAudioDeckGainMap = new Map();
+        let _webAudioEqFilters = [];
+        let _webAudioEqHeadroomGain = null;
+        let activeCrossfade = null;
+
+        function clampEqGainRuntime(val) {
+            const num = Number(val);
+            if (!isFinite(num)) return 0;
+            return Math.max(-12, Math.min(12, Math.round(num * 2) / 2));
+        }
+
+        function detectEqPresetRuntime(gains) {
+            if (!Array.isArray(gains) || gains.length !== EQ_BAND_CONFIGS.length) return "custom";
+            for (const preset of EQ_PRESET_PROFILES) {
+                if (preset.gains.every((v, i) => Math.abs(v - clampEqGainRuntime(gains[i])) < 0.01)) {
+                    return preset.id;
+                }
+            }
+            return "custom";
+        }
+
+        function clampCrossfadeRuntime(sec) {
+            const num = Number(sec);
+            if (!isFinite(num)) return 0;
+            return Math.max(0, Math.min(12, Math.round(num)));
+        }
+
+        function getEffectiveCrossfadeSeconds() {
+            return audioSettingsState.crossfadeEnabled ? clampCrossfadeRuntime(audioSettingsState.crossfadeSeconds) : 0;
+        }
+
+        function loadAudioSettingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(AUDIO_SETTINGS_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") return;
+                const gains = Array.isArray(parsed.eqGains) && parsed.eqGains.length === EQ_BAND_CONFIGS.length
+                    ? parsed.eqGains.map(clampEqGainRuntime)
+                    : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                const cfSec = clampCrossfadeRuntime(parsed.crossfadeSeconds !== undefined ? parsed.crossfadeSeconds : 3);
+                audioSettingsState = {
+                    eqEnabled: Boolean(parsed.eqEnabled),
+                    eqPresetId: detectEqPresetRuntime(gains),
+                    eqGains: gains,
+                    crossfadeEnabled: parsed.crossfadeEnabled !== undefined ? Boolean(parsed.crossfadeEnabled) && cfSec > 0 : cfSec > 0,
+                    crossfadeSeconds: cfSec
+                };
+            } catch (e) {}
+        }
+
+        function saveAudioSettingsToStorage() {
+            try {
+                localStorage.setItem(AUDIO_SETTINGS_STORAGE_KEY, JSON.stringify(audioSettingsState));
+            } catch (e) {}
+        }
+
+        function setDeckCrossfadeGain(deckEl, gain01) {
+            if (!deckEl) return;
+            const g = Math.max(0, Math.min(1, Number(gain01) || 0));
+            const gainNode = _webAudioDeckGainMap.get(deckEl);
+            if (gainNode && _waveVizState.audioCtx) {
+                try {
+                    gainNode.gain.setValueAtTime(g, _waveVizState.audioCtx.currentTime);
+                    return;
+                } catch (e) {}
+            }
+            try {
+                deckEl.volume = isMasterAudioMuted ? 0 : Math.max(0, Math.min(1, currentMasterVolume * g));
+            } catch (e) {}
+        }
+
+        function applyEqualizerToWebAudio() {
+            if (!_waveVizState.audioCtx || _webAudioEqFilters.length !== EQ_BAND_CONFIGS.length) return;
+            const now = _waveVizState.audioCtx.currentTime;
+            let maxBoost = 0;
+            for (let i = 0; i < _webAudioEqFilters.length; i++) {
+                const g = audioSettingsState.eqEnabled ? clampEqGainRuntime(audioSettingsState.eqGains[i]) : 0;
+                if (g > maxBoost) maxBoost = g;
+                try {
+                    _webAudioEqFilters[i].gain.setTargetAtTime(g, now, 0.02);
+                } catch (e) {}
+            }
+            if (_webAudioEqHeadroomGain) {
+                let headroom = 1;
+                if (audioSettingsState.eqEnabled && maxBoost > 2) {
+                    const cutDb = Math.min(5.5, (maxBoost - 2) * 0.45);
+                    headroom = Math.pow(10, -cutDb / 20);
+                }
+                try {
+                    _webAudioEqHeadroomGain.gain.setTargetAtTime(headroom, now, 0.02);
+                } catch (e) {}
+            }
+        }
+
+        function cancelActiveCrossfade() {
+            if (!activeCrossfade) return;
+            const outDeck = activeCrossfade.outgoingDeck;
+            const inDeck = activeCrossfade.incomingDeck;
+            activeCrossfade = null;
+            if (outDeck) {
+                try { outDeck.pause(); } catch (e) {}
+                try { outDeck.currentTime = 0; } catch (e) {}
+                setDeckCrossfadeGain(outDeck, 1);
+            }
+            if (inDeck) {
+                setDeckCrossfadeGain(inDeck, 1);
+                inDeck.muted = isMasterAudioMuted;
+                inDeck.volume = isMasterAudioMuted ? 0 : currentMasterVolume;
+            }
+        }
+
+        function maybeTriggerCrossfadeNow(currentTime, duration) {
+            const cfSec = getEffectiveCrossfadeSeconds();
+            if (!isPlaying || isRepeat || activeCrossfade || cfSec <= 0) return;
+            if (!duration || !isFinite(duration) || duration <= cfSec + 1.5 || currentTime < 0.5) return;
+            const remaining = duration - currentTime;
+            if (remaining > cfSec || remaining <= 0.15) return;
+            if (TRACKS.length < 2) return;
+
+            let nextId = null;
+            while (playNextQueue.length > 0) {
+                const candidate = playNextQueue.shift();
+                if (TRACKS.some(t => t.id === candidate)) {
+                    nextId = candidate;
+                    break;
+                }
+            }
+            if (!nextId) nextId = pickNextTrackId();
+            if (!nextId) return;
+            const nextTrackObj = TRACKS.find(t => t.id === nextId);
+            if (!nextTrackObj || !nextTrackObj.filePath) return;
+
+            const outgoingDeck = audioEl;
+            const incomingDeck = preloadAudioEl;
+            if (!outgoingDeck || !incomingDeck) return;
+
+            ensureWebAudioBeatAnalyser();
+            if (_waveVizState.audioCtx && _waveVizState.audioCtx.state === "suspended") {
+                _waveVizState.audioCtx.resume().catch(() => {});
+            }
+
+            const rawUrl = getRawUrl(nextTrackObj.filePath);
+            const safeDecode = (u) => { try { return decodeURIComponent(u); } catch (e) { return u; } };
+            const alreadyLoaded = Boolean(
+                incomingDeck.src &&
+                (incomingDeck.src === rawUrl ||
+                    incomingDeck.dataset.primaryAudioUrl === rawUrl ||
+                    safeDecode(incomingDeck.src) === safeDecode(rawUrl))
+            );
+            if (!alreadyLoaded) {
+                delete incomingDeck.dataset.corsFallbackTried;
+                delete incomingDeck.dataset.mirrorFallbackTried;
+                incomingDeck.dataset.primaryAudioUrl = rawUrl;
+                incomingDeck.crossOrigin = "anonymous";
+                incomingDeck.src = rawUrl;
+            }
+            try { incomingDeck.currentTime = 0; } catch (e) {}
+            incomingDeck.muted = isMasterAudioMuted;
+            incomingDeck.volume = _waveVizState.audioBound ? (isMasterAudioMuted ? 0 : currentMasterVolume) : 0;
+            setDeckCrossfadeGain(incomingDeck, 0);
+            setDeckCrossfadeGain(outgoingDeck, 1);
+
+            const fadeDurationSec = Math.max(0.8, Math.min(cfSec, remaining));
+
+            // Переключаем активную деку на входящий трек — интерфейс и таймлайн плавно переходят на него
+            audioEl = incomingDeck;
+            preloadAudioEl = outgoingDeck;
+            queuedNextTrackId = null;
+            currentTrackId = nextTrackObj.id;
+            currentTrackFactCursor = 0;
+            isTransitioningTrack = false;
+            isPlaying = true;
+
+            const artistsLabel = getTrackArtistsLabel(nextTrackObj);
+            document.title = `${nextTrackObj.title} — ${artistsLabel}`;
+            audioEl.title = `${nextTrackObj.title} — ${artistsLabel}`;
+            audioEl.setAttribute("title", `${nextTrackObj.title} — ${artistsLabel}`);
+
+            activeCrossfade = {
+                outgoingDeck,
+                incomingDeck,
+                startTime: performance.now(),
+                durationMs: fadeDurationSec * 1000
+            };
+
+            if (typeof recordNewYearTrackPlayed === "function") {
+                recordNewYearTrackPlayed(nextTrackObj.id);
+            }
+
+            updateProgressUI(0, parseTrackDurationSeconds(nextTrackObj), true);
+            saveLastPlayerStateToStorage();
+            updatePlayerUI();
+            updateTrackRowsPlayState();
+            updateMediaSessionMetadata();
+            resetFactAutoRotationTimer();
+
+            const playPromise = incomingDeck.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {
+                    cancelActiveCrossfade();
+                });
+            }
+        }
+
+        function stepActiveCrossfadeFrame() {
+            if (!activeCrossfade) return;
+            const elapsed = performance.now() - activeCrossfade.startTime;
+            const t = Math.max(0, Math.min(1, elapsed / Math.max(200, activeCrossfade.durationMs)));
+            // Equal-power crossfade curve: cos(t * pi/2) out, sin(t * pi/2) in (sin² + cos² = 1)
+            const outGain = Math.cos(t * Math.PI * 0.5);
+            const inGain = Math.sin(t * Math.PI * 0.5);
+            setDeckCrossfadeGain(activeCrossfade.outgoingDeck, outGain);
+            setDeckCrossfadeGain(activeCrossfade.incomingDeck, inGain);
+
+            if (t >= 1) {
+                const doneOut = activeCrossfade.outgoingDeck;
+                const doneIn = activeCrossfade.incomingDeck;
+                activeCrossfade = null;
+                if (doneOut) {
+                    try { doneOut.pause(); } catch (e) {}
+                    try { doneOut.currentTime = 0; } catch (e) {}
+                    setDeckCrossfadeGain(doneOut, 1);
+                }
+                if (doneIn) {
+                    setDeckCrossfadeGain(doneIn, 1);
+                }
+                prepareAndPreloadNextTrack();
+            }
+        }
+
+        function drawEqualizerCurveCanvas() {
+            const canvas = document.getElementById("eqCurveCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const isLight = currentAppTheme === "light";
+            const isNewYear = currentAppTheme === "newyear";
+            // Центральная линия 0 дБ и сетка
+            ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(255, 255, 255, 0.08)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.5);
+            ctx.lineTo(w, h * 0.5);
+            ctx.stroke();
+
+            const gains = audioSettingsState.eqEnabled ? audioSettingsState.eqGains : EQ_BAND_CONFIGS.map(() => 0);
+            const padX = 16;
+            const usableW = w - padX * 2;
+            const pts = gains.map((g, idx) => {
+                const x = padX + (usableW * idx) / (gains.length - 1);
+                const norm = (clampEqGainRuntime(g) + 12) / 24;
+                const y = h - 10 - norm * (h - 20);
+                return { x, y };
+            });
+
+            // Градиентная заливка под кривой
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, h);
+            ctx.lineTo(pts[0].x, pts[0].y);
+            for (let i = 0; i < pts.length - 1; i++) {
+                const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+                const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+                ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+            }
+            const lastPt = pts[pts.length - 1];
+            ctx.lineTo(lastPt.x, lastPt.y);
+            ctx.lineTo(lastPt.x, h);
+            ctx.closePath();
+
+            const fillGrad = ctx.createLinearGradient(0, 0, 0, h);
+            if (isNewYear) {
+                fillGrad.addColorStop(0, "rgba(251, 191, 36, 0.34)");
+                fillGrad.addColorStop(1, "rgba(56, 189, 248, 0.02)");
+            } else {
+                fillGrad.addColorStop(0, "rgba(168, 85, 247, 0.34)");
+                fillGrad.addColorStop(1, "rgba(192, 38, 211, 0.02)");
+            }
+            ctx.fillStyle = fillGrad;
+            ctx.fill();
+
+            // Сама кривая
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 0; i < pts.length - 1; i++) {
+                const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+                const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+                ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+            }
+            ctx.lineTo(lastPt.x, lastPt.y);
+            ctx.strokeStyle = isNewYear ? "#fbbf24" : "#c084fc";
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            // Точки частот
+            pts.forEach((p) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = isLight ? "#7e22ce" : "#ffffff";
+                ctx.fill();
+            });
+        }
+
+        function renderEqualizerUI() {
+            const toggleBtn = document.getElementById("eqEnabledToggle");
+            const statusBadge = document.getElementById("eqStatusBadge");
+            const controlsWrap = document.getElementById("eqControlsContainer");
+            const presetLabel = document.getElementById("eqActivePresetLabel");
+            const presetsRow = document.getElementById("eqPresetsRow");
+            const bandsGrid = document.getElementById("eqBandsGrid");
+
+            if (toggleBtn) toggleBtn.setAttribute("aria-checked", audioSettingsState.eqEnabled ? "true" : "false");
+            if (statusBadge) {
+                statusBadge.textContent = audioSettingsState.eqEnabled ? "Вкл" : "Выкл";
+                statusBadge.className = audioSettingsState.eqEnabled
+                    ? "px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[9px] font-black uppercase"
+                    : "px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 text-[9px] font-black uppercase";
+            }
+            if (controlsWrap) {
+                controlsWrap.classList.toggle("dm-eq-disabled-area", !audioSettingsState.eqEnabled);
+            }
+
+            const matchedPreset = EQ_PRESET_PROFILES.find(p => p.id === audioSettingsState.eqPresetId);
+            if (presetLabel) {
+                presetLabel.textContent = matchedPreset ? matchedPreset.label : "Пользовательский";
+            }
+
+            if (presetsRow) {
+                presetsRow.innerHTML = EQ_PRESET_PROFILES.map((p) => {
+                    const isAct = audioSettingsState.eqPresetId === p.id;
+                    return `<button type="button" data-eq-preset="${p.id}" onclick="selectEqPreset('${p.id}')" class="dm-eq-preset-btn ${isAct ? "active" : ""}">${p.label}</button>`;
+                }).join("") + (audioSettingsState.eqPresetId === "custom"
+                    ? `<span class="dm-eq-preset-btn active" style="cursor:default;">Пользовательский</span>`
+                    : "");
+            }
+
+            if (bandsGrid) {
+                if (bandsGrid.childElementCount !== EQ_BAND_CONFIGS.length) {
+                    bandsGrid.innerHTML = EQ_BAND_CONFIGS.map((band, idx) => {
+                        const val = clampEqGainRuntime(audioSettingsState.eqGains[idx]);
+                        const pct = ((val + 12) / 24) * 100;
+                        const dbStr = val > 0 ? `+${val}` : String(val);
+                        return `
+                            <div class="dm-eq-band-col">
+                                <span id="eqBandDb_${idx}" class="dm-eq-db-label">${dbStr}</span>
+                                <div class="dm-eq-slider-slot">
+                                    <input id="eqBandSlider_${idx}" type="range" min="-12" max="12" step="0.5" value="${val}" style="--eq-pct: ${pct.toFixed(1)}%;" oninput="handleEqBandSliderInput(${idx}, this.value)" class="dm-eq-vslider" aria-label="Полоса ${band.label}">
+                                </div>
+                                <span class="dm-eq-freq-label">${band.label}</span>
+                            </div>
+                        `;
+                    }).join("");
+                } else {
+                    EQ_BAND_CONFIGS.forEach((_, idx) => {
+                        const val = clampEqGainRuntime(audioSettingsState.eqGains[idx]);
+                        const pct = ((val + 12) / 24) * 100;
+                        const dbEl = document.getElementById(`eqBandDb_${idx}`);
+                        const slEl = document.getElementById(`eqBandSlider_${idx}`);
+                        if (dbEl) dbEl.textContent = val > 0 ? `+${val}` : String(val);
+                        if (slEl) {
+                            slEl.value = val;
+                            slEl.style.setProperty("--eq-pct", `${pct.toFixed(1)}%`);
+                        }
+                    });
+                }
+            }
+            drawEqualizerCurveCanvas();
+            updateSettingsEntryIndicatorsUI();
+        }
+
+        function renderCrossfadeUI() {
+            const effSec = getEffectiveCrossfadeSeconds();
+            const toggleBtn = document.getElementById("crossfadeEnabledToggle");
+            const badge = document.getElementById("crossfadeValueBadge");
+            const explain = document.getElementById("crossfadeExplainText");
+            const slider = document.getElementById("crossfadeSlider");
+
+            if (toggleBtn) toggleBtn.setAttribute("aria-checked", effSec > 0 ? "true" : "false");
+            if (badge) {
+                badge.textContent = effSec > 0 ? `${effSec} сек` : "Выкл";
+                badge.className = effSec > 0
+                    ? "px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/35 text-purple-300 text-[9px] font-black tabular-nums"
+                    : "px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400 text-[9px] font-black";
+            }
+            if (explain) {
+                explain.textContent = effSec > 0
+                    ? `За последние ${effSec} сек до конца трека плавно начинается следующий без резкой паузы.`
+                    : "Плавный переход отключён: следующий трек начинается после полного окончания текущего.";
+            }
+            if (slider) {
+                slider.value = effSec;
+                const pct = (effSec / 12) * 100;
+                slider.style.setProperty("--slider-pct", formatSliderFillCss(pct));
+            }
+            document.querySelectorAll("[data-cf-preset]").forEach((btn) => {
+                const v = Number(btn.getAttribute("data-cf-preset"));
+                if (v === effSec) {
+                    btn.classList.add("active");
+                } else {
+                    btn.classList.remove("active");
+                }
+            });
+            updateSettingsEntryIndicatorsUI();
+        }
+
+        function updateSettingsEntryIndicatorsUI() {
+            const hasActiveAudioMod = audioSettingsState.eqEnabled || getEffectiveCrossfadeSeconds() > 0;
+            const mobDot = document.getElementById("mobileSettingsActiveDot");
+            const deskDot = document.getElementById("desktopSettingsActiveDot");
+            const navTag = document.getElementById("deskNavSettingsTag");
+            if (mobDot) mobDot.classList.toggle("hidden", !hasActiveAudioMod);
+            if (deskDot) deskDot.classList.toggle("hidden", !hasActiveAudioMod);
+            if (navTag) {
+                const cf = getEffectiveCrossfadeSeconds();
+                navTag.textContent = audioSettingsState.eqEnabled
+                    ? (cf > 0 ? `EQ • ${cf}с` : "EQ")
+                    : (cf > 0 ? `${cf}с` : "Звук");
+            }
+            const verEl = document.getElementById("settingsAppVersionBadge");
+            const subEl = document.getElementById("settingsAppMetaSubtitle");
+            if (verEl) verEl.textContent = `v${currentAppBuildVersion.toFixed(1)}`;
+            if (subEl) subEl.textContent = `Официальное музыкальное приложение • Версия ${currentAppBuildVersion.toFixed(1)}`;
+        }
+
+        function openSettingsModal() {
+            const modal = document.getElementById("settingsModal");
+            if (!modal) return;
+            renderEqualizerUI();
+            renderCrossfadeUI();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById("settingsModal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function toggleEqualizerEnabled() {
+            audioSettingsState.eqEnabled = !audioSettingsState.eqEnabled;
+            ensureWebAudioBeatAnalyser();
+            applyEqualizerToWebAudio();
+            saveAudioSettingsToStorage();
+            renderEqualizerUI();
+            if (audioSettingsState.eqEnabled) {
+                recordNewYearSoundTuned();
+                showToast("Расширенный эквалайзер включён", "ЭКВАЛАЙЗЕР");
+            } else {
+                showToast("Эквалайзер выключен (ровный звук)", "ЭКВАЛАЙЗЕР");
+            }
+        }
+
+        function selectEqPreset(presetId) {
+            const found = EQ_PRESET_PROFILES.find(p => p.id === presetId);
+            if (!found) return;
+            audioSettingsState.eqEnabled = true;
+            audioSettingsState.eqPresetId = found.id;
+            audioSettingsState.eqGains = [...found.gains];
+            ensureWebAudioBeatAnalyser();
+            applyEqualizerToWebAudio();
+            saveAudioSettingsToStorage();
+            renderEqualizerUI();
+            recordNewYearSoundTuned();
+            showToast(`Профиль эквалайзера: ${found.label}`, "ЭКВАЛАЙЗЕР");
+        }
+
+        function handleEqBandSliderInput(bandIndex, rawValue) {
+            if (bandIndex < 0 || bandIndex >= EQ_BAND_CONFIGS.length) return;
+            audioSettingsState.eqEnabled = true;
+            audioSettingsState.eqGains[bandIndex] = clampEqGainRuntime(rawValue);
+            audioSettingsState.eqPresetId = detectEqPresetRuntime(audioSettingsState.eqGains);
+            ensureWebAudioBeatAnalyser();
+            applyEqualizerToWebAudio();
+            saveAudioSettingsToStorage();
+            renderEqualizerUI();
+            recordNewYearSoundTuned();
+        }
+
+        function resetEqualizerSettings() {
+            audioSettingsState.eqPresetId = "flat";
+            audioSettingsState.eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            applyEqualizerToWebAudio();
+            saveAudioSettingsToStorage();
+            renderEqualizerUI();
+            showToast("Настройки эквалайзера сброшены в 0 дБ", "ЭКВАЛАЙЗЕР");
+        }
+
+        function toggleCrossfadeEnabled() {
+            if (getEffectiveCrossfadeSeconds() > 0) {
+                audioSettingsState.crossfadeEnabled = false;
+                cancelActiveCrossfade();
+            } else {
+                audioSettingsState.crossfadeEnabled = true;
+                if (audioSettingsState.crossfadeSeconds <= 0) {
+                    audioSettingsState.crossfadeSeconds = 3;
+                }
+                recordNewYearSoundTuned();
+            }
+            saveAudioSettingsToStorage();
+            renderCrossfadeUI();
+            const eff = getEffectiveCrossfadeSeconds();
+            showToast(eff > 0 ? `Плавный переход: ${eff} сек` : "Плавный переход выключен", "CROSSFADE");
+        }
+
+        function handleCrossfadeSliderInput(rawVal) {
+            const sec = clampCrossfadeRuntime(rawVal);
+            audioSettingsState.crossfadeSeconds = sec;
+            audioSettingsState.crossfadeEnabled = sec > 0;
+            if (sec === 0) cancelActiveCrossfade();
+            else recordNewYearSoundTuned();
+            saveAudioSettingsToStorage();
+            renderCrossfadeUI();
+        }
+
+        function setCrossfadeSeconds(sec) {
+            handleCrossfadeSliderInput(sec);
+            const eff = getEffectiveCrossfadeSeconds();
+            showToast(eff > 0 ? `Плавный переход установлен на ${eff} сек` : "Плавный переход выключен", "CROSSFADE");
+        }
+
+        // --- НОВОГОДНИЙ ИВЕНТ «НОВОГОДНИЙ ДРОП DARK MUSIC» ---
+        let newYearEventState = {
+            listenedTrackIds: [],
+            giftsOpened: 0,
+            soundTuned: false,
+            usedNewYearTheme: false,
+            lastGiftTrackId: "",
+            recentGiftIds: []
+        };
+        let _nyCountdownTimer = null;
+
+        const NY_FESTIVE_WISHES = [
+            "Пусть этот бит качает весь год на максимальных басах!",
+            "Новогодний дроп специально для твоей ночной сессии Dark Music.",
+            "Добавь этот трек в Избранное — он заряжен на громкий старт года!",
+            "Включай эквалайзер «Сильные басы» и празднуй под андеграунд Dark Music!",
+            "Подарок от резидентов лейбла: слушай без цензуры и без пауз!"
+        ];
+
+        function loadNewYearEventFromStorage() {
+            try {
+                const raw = localStorage.getItem(NY_EVENT_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") return;
+                newYearEventState = {
+                    listenedTrackIds: Array.isArray(parsed.listenedTrackIds) ? parsed.listenedTrackIds.filter(Boolean) : [],
+                    giftsOpened: Math.max(0, Number(parsed.giftsOpened) || 0),
+                    soundTuned: Boolean(parsed.soundTuned),
+                    usedNewYearTheme: Boolean(parsed.usedNewYearTheme),
+                    lastGiftTrackId: typeof parsed.lastGiftTrackId === "string" ? parsed.lastGiftTrackId : "",
+                    recentGiftIds: Array.isArray(parsed.recentGiftIds) ? parsed.recentGiftIds.slice(-8) : []
+                };
+            } catch (e) {}
+            if (currentAppTheme === "newyear") {
+                newYearEventState.usedNewYearTheme = true;
+            }
+        }
+
+        function saveNewYearEventToStorage() {
+            try {
+                localStorage.setItem(NY_EVENT_STORAGE_KEY, JSON.stringify(newYearEventState));
+            } catch (e) {}
+        }
+
+        function computeNewYearEventSummaryRuntime() {
+            const listenedCount = Math.min(3, new Set(newYearEventState.listenedTrackIds).size);
+            const likedCount = Math.min(1, likedTrackIds ? likedTrackIds.size : 0);
+            const giftsCount = Math.min(1, newYearEventState.giftsOpened);
+            const soundTuned = newYearEventState.soundTuned ? 1 : 0;
+            const nyTheme = (newYearEventState.usedNewYearTheme || currentAppTheme === "newyear") ? 1 : 0;
+
+            const quests = [
+                { id: "listen_3", title: "Новогодний марафон", desc: "Включи 3 разных трека в Dark Music", current: listenedCount, target: 3, points: 30, actionLabel: "Слушать", actionFn: "startNewYearFestiveMix()" },
+                { id: "like_1", title: "Трек в праздничный топ", desc: "Поставь лайк любимому треку", current: likedCount, target: 1, points: 20, actionLabel: "Лайкнуть текущий", actionFn: "toggleLikeCurrent(); syncNewYearEventUI();" },
+                { id: "open_gift", title: "Снежный дроп-сюрприз", desc: "Открой «Новогодний трек-подарок»", current: giftsCount, target: 1, points: 25, actionLabel: "Открыть", actionFn: "openNewYearGiftTrack()" },
+                { id: "tune_sound", title: "Студийный саунд", desc: "Настрой эквалайзер или плавный переход", current: soundTuned, target: 1, points: 25, actionLabel: "Настройки", actionFn: "closeNewYearEventModal(); openSettingsModal();" },
+                { id: "try_ny_theme", title: "Зимняя атмосфера", desc: "Включи Новогоднюю тему («Зимняя сказка»)", current: nyTheme, target: 1, points: 20, actionLabel: "Включить тему", actionFn: "setAppTheme('newyear', true, false)" }
+            ];
+
+            let completedCount = 0;
+            let points = 0;
+            let maxPoints = 0;
+            quests.forEach((q) => {
+                q.completed = q.current >= q.target;
+                maxPoints += q.points;
+                if (q.completed) {
+                    completedCount += 1;
+                    points += q.points;
+                }
+            });
+            const percent = maxPoints > 0 ? Math.round((points / maxPoints) * 100) : 0;
+            let rankTitle = "Гость вечера";
+            let rankSubtitle = "Начни ивент — открывай подарки и слушай треки";
+            if (completedCount >= 5) {
+                rankTitle = "Легенда Dark Music";
+                rankSubtitle = "Все новогодние задания пройдены — ты главный на танцполе!";
+            } else if (completedCount >= 3) {
+                rankTitle = "Резидент Новогодней ночи";
+                rankSubtitle = "Осталось совсем чуть-чуть до статуса Легенды";
+            } else if (completedCount >= 1) {
+                rankTitle = "Зимний битмейкер";
+                rankSubtitle = "Отличный старт! Продолжай собирать снежинки";
+            }
+            return { completedCount, totalQuests: quests.length, points, maxPoints, percent, rankTitle, rankSubtitle, quests };
+        }
+
+        function updateNewYearCountdownUI() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const day = now.getDate();
+            let text = "";
+            if (month === 0 && day <= 7) {
+                text = `С Новым ${year} годом! Ивент активен`;
+            } else {
+                const targetYear = year + 1;
+                const diffSec = Math.max(0, Math.floor((new Date(targetYear, 0, 1, 0, 0, 0).getTime() - now.getTime()) / 1000));
+                const d = Math.floor(diffSec / 86400);
+                const h = Math.floor((diffSec % 86400) / 3600);
+                const m = Math.floor((diffSec % 3600) / 60);
+                const s = diffSec % 60;
+                const pad2 = (n) => String(n).padStart(2, "0");
+                text = `До ${targetYear}: ${d}д ${pad2(h)}ч ${pad2(m)}м ${pad2(s)}с`;
+            }
+            const homeBadge = document.getElementById("nyHomeCountdownBadge");
+            const modalPill = document.getElementById("nyModalCountdownPill");
+            if (homeBadge) homeBadge.textContent = text;
+            if (modalPill) modalPill.textContent = text;
+        }
+
+        function syncNewYearEventUI() {
+            const summary = computeNewYearEventSummaryRuntime();
+            const homeBar = document.getElementById("nyHomeProgressBar");
+            const homeText = document.getElementById("nyHomeProgressText");
+            if (homeBar) homeBar.style.width = `${summary.percent}%`;
+            if (homeText) homeText.textContent = `${summary.completedCount}/${summary.totalQuests} заданий`;
+
+            const rankTitle = document.getElementById("nyModalRankTitle");
+            const rankSub = document.getElementById("nyModalRankSubtitle");
+            const qCount = document.getElementById("nyModalQuestsCounter");
+            const pCount = document.getElementById("nyModalPointsCounter");
+            const mBar = document.getElementById("nyModalProgressBar");
+            const qList = document.getElementById("nyQuestsListContainer");
+
+            if (rankTitle) rankTitle.textContent = summary.rankTitle;
+            if (rankSub) rankSub.textContent = summary.rankSubtitle;
+            if (qCount) qCount.textContent = `Выполнено: ${summary.completedCount} из ${summary.totalQuests}`;
+            if (pCount) pCount.textContent = `${summary.points} / ${summary.maxPoints} ❄`;
+            if (mBar) mBar.style.width = `${summary.percent}%`;
+
+            if (qList) {
+                qList.innerHTML = summary.quests.map((q) => `
+                    <div class="ny-quest-card ${q.completed ? "completed" : ""}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${q.completed ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}">
+                                <i class="fa-solid ${q.completed ? "fa-check" : "fa-snowflake"} text-[11px]"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-extrabold text-white truncate">${escapeHtmlSafe(q.title)}</span>
+                                    <span class="text-[9px] font-black text-amber-300 shrink-0">+${q.points}❄</span>
+                                </div>
+                                <p class="text-[10px] text-zinc-400 truncate">${escapeHtmlSafe(q.desc)} (${q.current}/${q.target})</p>
+                            </div>
+                        </div>
+                        ${q.completed
+                            ? `<span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black shrink-0">Готово</span>`
+                            : `<button type="button" onclick="${q.actionFn}" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-extrabold shrink-0 spring-btn">${q.actionLabel}</button>`
+                        }
+                    </div>
+                `).join("");
+            }
+        }
+
+        function recordNewYearTrackPlayed(trackId) {
+            if (!trackId) return;
+            if (!newYearEventState.listenedTrackIds.includes(trackId)) {
+                newYearEventState.listenedTrackIds.push(trackId);
+                saveNewYearEventToStorage();
+                syncNewYearEventUI();
+            }
+        }
+
+        function recordNewYearSoundTuned() {
+            if (!newYearEventState.soundTuned) {
+                newYearEventState.soundTuned = true;
+                saveNewYearEventToStorage();
+                syncNewYearEventUI();
+            }
+        }
+
+        function recordNewYearThemeUsed() {
+            if (!newYearEventState.usedNewYearTheme) {
+                newYearEventState.usedNewYearTheme = true;
+                saveNewYearEventToStorage();
+                syncNewYearEventUI();
+            }
+        }
+
+        function openNewYearEventModal(autoOpenGift = false) {
+            const modal = document.getElementById("newYearEventModal");
+            if (!modal) return;
+            updateNewYearCountdownUI();
+            syncNewYearEventUI();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            if (autoOpenGift) {
+                openNewYearGiftTrack();
+            }
+        }
+
+        function closeNewYearEventModal() {
+            const modal = document.getElementById("newYearEventModal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function openNewYearGiftTrack() {
+            if (!Array.isArray(TRACKS) || TRACKS.length === 0) {
+                showToast("В каталоге пока нет треков", "НОВОГОДНИЙ ИВЕНТ");
+                return;
+            }
+            const recentSet = new Set(newYearEventState.recentGiftIds || []);
+            const fresh = TRACKS.filter(t => !recentSet.has(t.id));
+            const pool = fresh.length > 0 ? fresh : TRACKS;
+            const chosen = pool[Math.floor(Math.random() * pool.length)] || TRACKS[0];
+            if (!chosen) return;
+
+            newYearEventState.giftsOpened += 1;
+            newYearEventState.lastGiftTrackId = chosen.id;
+            newYearEventState.recentGiftIds = [...(newYearEventState.recentGiftIds || []), chosen.id].slice(-6);
+            saveNewYearEventToStorage();
+
+            const wish = NY_FESTIVE_WISHES[newYearEventState.giftsOpened % NY_FESTIVE_WISHES.length];
+            const artistsLabel = getTrackArtistsLabel(chosen);
+            const revealBox = document.getElementById("nyGiftRevealBox");
+            if (revealBox) {
+                revealBox.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                            ${renderCoverBox(chosen, "w-12 h-12 rounded-xl", "text-sm")}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[9px] font-black uppercase tracking-wider text-amber-300">ПОДАРОК #${newYearEventState.giftsOpened}</span>
+                            <div class="text-xs font-black text-white truncate">${escapeHtmlSafe(chosen.title)}</div>
+                            <div class="text-[10px] text-zinc-400 truncate">${escapeHtmlSafe(artistsLabel)}</div>
+                            <p class="text-[10px] text-sky-300 mt-1 leading-snug">${escapeHtmlSafe(wish)}</p>
+                        </div>
+                        <button type="button" onclick="playTrackById('${chosen.id}', 'all', '', true)" class="w-9 h-9 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shrink-0 spring-btn" title="Включить трек">
+                            <i class="fa-solid fa-play ml-0.5 text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            playTrackById(chosen.id, "all", "", true);
+            syncNewYearEventUI();
+            showToast(`Трек-подарок: ${chosen.title} — ${artistsLabel}`, "НОВОГОДНИЙ ДРОП");
+        }
+
+        function startNewYearFestiveMix() {
+            if (!Array.isArray(TRACKS) || TRACKS.length === 0) return;
+            playShuffleAll();
+            closeNewYearEventModal();
+            showToast("Новогодний микс Dark Music запущен!", "НОВОГОДНИЙ ДРОП");
+        }
+
+        function initAudioSettingsAndNewYearEvent() {
+            loadAudioSettingsFromStorage();
+            loadNewYearEventFromStorage();
+            renderEqualizerUI();
+            renderCrossfadeUI();
+            updateNewYearCountdownUI();
+            syncNewYearEventUI();
+            if (!_nyCountdownTimer) {
+                _nyCountdownTimer = setInterval(updateNewYearCountdownUI, 1000);
+            }
+        }
+
         function ensureWebAudioBeatAnalyser() {
-            if (_waveVizState.audioBound || !audioEl) return;
+            if (_waveVizState.audioBound || !audioDeckA) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
@@ -15086,12 +16655,45 @@
                 // 1024-точечный FFT (~43 Гц/бин) + малое сглаживание (0.42) для точного выделения каждого удара кика и баса
                 analyser.fftSize = 1024;
                 analyser.smoothingTimeConstant = 0.42;
-                const src = ctx.createMediaElementSource(audioEl);
-                src.connect(analyser);
+
+                // 10-полосный Web Audio эквалайзер + headroom-компенсатор + анализатор бита
+                const eqFilters = EQ_BAND_CONFIGS.map((band) => {
+                    const f = ctx.createBiquadFilter();
+                    f.type = band.type;
+                    f.frequency.value = band.freq;
+                    f.Q.value = band.type === "peaking" ? 1.4 : 0.7;
+                    f.gain.value = 0;
+                    return f;
+                });
+                const headroomGain = ctx.createGain();
+                headroomGain.gain.value = 1;
+
+                for (let i = 0; i < eqFilters.length - 1; i++) {
+                    eqFilters[i].connect(eqFilters[i + 1]);
+                }
+                eqFilters[eqFilters.length - 1].connect(headroomGain);
+                headroomGain.connect(analyser);
                 analyser.connect(ctx.destination);
+
+                // Подключаем обе деки (A и B) через независимые GainNode для бесшовного Equal-Power Crossfade
+                _webAudioDeckGainMap = new Map();
+                const decks = [audioDeckA, audioDeckB].filter(Boolean);
+                let firstSource = null;
+                decks.forEach((deck) => {
+                    const src = ctx.createMediaElementSource(deck);
+                    const deckGain = ctx.createGain();
+                    deckGain.gain.value = 1;
+                    src.connect(deckGain);
+                    deckGain.connect(eqFilters[0]);
+                    _webAudioDeckGainMap.set(deck, deckGain);
+                    if (!firstSource) firstSource = src;
+                });
+
+                _webAudioEqFilters = eqFilters;
+                _webAudioEqHeadroomGain = headroomGain;
                 _waveVizState.audioCtx = ctx;
                 _waveVizState.analyser = analyser;
-                _waveVizState.sourceNode = src;
+                _waveVizState.sourceNode = firstSource;
                 _waveVizState.freqData = new Uint8Array(analyser.frequencyBinCount);
                 _waveVizState.timeData = new Uint8Array(analyser.fftSize);
                 _waveVizState.kickBaseline = 0.25;
@@ -15099,6 +16701,8 @@
                 _waveVizState.beatPulse = 0;
                 _waveVizState.rmsLevel = 0;
                 _waveVizState.audioBound = true;
+
+                applyEqualizerToWebAudio();
             } catch (e) {
                 _waveVizState.audioBound = true;
             }
@@ -15124,29 +16728,30 @@
                 }
             };
             document.addEventListener("pointerdown", resumeAudioAnalyzer, { passive: true });
-            if (audioEl) {
-                audioEl.addEventListener("play", resumeAudioAnalyzer);
+            [audioDeckA, audioDeckB].filter(Boolean).forEach((deck) => {
+                deck.addEventListener("play", resumeAudioAnalyzer);
                 // Если raw.githubusercontent.com недоступен или сторонний MP3 без CORS — пробуем зеркало jsDelivr, затем мягко убираем crossorigin
-                audioEl.addEventListener("error", () => {
-                    const curSrc = audioEl.src || "";
-                    if (curSrc && !audioEl.dataset.mirrorFallbackTried) {
+                deck.addEventListener("error", () => {
+                    if (deck !== audioEl) return;
+                    const curSrc = deck.src || "";
+                    if (curSrc && !deck.dataset.mirrorFallbackTried) {
                         const rawGhMatch = curSrc.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\/(.+)$/i);
                         if (rawGhMatch) {
-                            audioEl.dataset.mirrorFallbackTried = "1";
-                            audioEl.src = `https://cdn.jsdelivr.net/gh/${rawGhMatch[1]}@${rawGhMatch[2]}/${rawGhMatch[3]}`;
-                            if (isPlaying) audioEl.play().catch(() => {});
+                            deck.dataset.mirrorFallbackTried = "1";
+                            deck.src = `https://cdn.jsdelivr.net/gh/${rawGhMatch[1]}@${rawGhMatch[2]}/${rawGhMatch[3]}`;
+                            if (isPlaying) deck.play().catch(() => {});
                             return;
                         }
                     }
-                    if (audioEl.crossOrigin && curSrc && !audioEl.dataset.corsFallbackTried) {
-                        audioEl.dataset.corsFallbackTried = "1";
-                        audioEl.removeAttribute("crossorigin");
-                        audioEl.crossOrigin = null;
-                        audioEl.src = curSrc;
-                        if (isPlaying) audioEl.play().catch(() => {});
+                    if (deck.crossOrigin && curSrc && !deck.dataset.corsFallbackTried) {
+                        deck.dataset.corsFallbackTried = "1";
+                        deck.removeAttribute("crossorigin");
+                        deck.crossOrigin = null;
+                        deck.src = curSrc;
+                        if (isPlaying) deck.play().catch(() => {});
                     }
                 });
-            }
+            });
 
             let lastTs = performance.now();
             let lastDrawTs = 0;
@@ -15394,6 +16999,7 @@
             };
             safeStep(() => hideToastBannerImmediate());
             safeStep(() => initThemeSystem());
+            safeStep(() => initAudioSettingsAndNewYearEvent());
             safeStep(() => initMyWaveBeatVisualizer());
             safeStep(() => registerSystemNotificationServiceWorker());
             safeStep(() => loadPersonalFavoritesFromStorage());
