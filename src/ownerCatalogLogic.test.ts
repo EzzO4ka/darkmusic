@@ -53,7 +53,9 @@ import {
   computeEqHeadroomGain,
   clampCrossfadeSeconds,
   computeEqualPowerCrossfadeGains,
+  buildEqualPowerCrossfadeCurves,
   shouldStartCrossfade,
+  shouldAutoAdvanceStalledTrack,
   NEW_YEAR_EVENT_QUESTS,
   computeNewYearEventProgress,
   pickSurpriseEventTrack,
@@ -202,11 +204,11 @@ test('formatCollaborationArtistsLabel joins artists with a comma without feat an
   assert.equal(entityHasArtist(videoClip, 'mc_ezdit'), false);
 });
 
-test('isVersionBlockedByForceUpdate blocks v1.0 through v4.4 without Owner bypass and allows v4.5 and v4.6', () => {
+test('isVersionBlockedByForceUpdate blocks v1.0 through v4.5 without Owner bypass and allows v4.6', () => {
   const forceConfig = {
     active: true,
-    requiredVersion: 4.5,
-    blockedVersions: [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4]
+    requiredVersion: 4.6,
+    blockedVersions: [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5]
   };
   assert.equal(isVersionBlockedByForceUpdate(1.0, forceConfig, false), true);
   assert.equal(isVersionBlockedByForceUpdate(2.0, forceConfig, false), true);
@@ -217,13 +219,14 @@ test('isVersionBlockedByForceUpdate blocks v1.0 through v4.4 without Owner bypas
   assert.equal(isVersionBlockedByForceUpdate(4.2, forceConfig, false), true);
   assert.equal(isVersionBlockedByForceUpdate(4.3, forceConfig, false), true);
   assert.equal(isVersionBlockedByForceUpdate(4.4, forceConfig, false), true);
-  assert.equal(isVersionBlockedByForceUpdate(4.5, forceConfig, false), false);
+  assert.equal(isVersionBlockedByForceUpdate(4.5, forceConfig, false), true);
   assert.equal(isVersionBlockedByForceUpdate(4.6, forceConfig, false), false);
-  // Owner PIN / unlock must NEVER bypass force update on outdated versions
+  // Owner PIN / unlock must NEVER bypass force update on outdated versions including v4.5
   assert.equal(isVersionBlockedByForceUpdate(4.2, forceConfig, true), true);
   assert.equal(isVersionBlockedByForceUpdate(4.3, forceConfig, true), true);
   assert.equal(isVersionBlockedByForceUpdate(4.4, forceConfig, true), true);
-  assert.equal(isVersionBlockedByForceUpdate(4.5, forceConfig, true), false);
+  assert.equal(isVersionBlockedByForceUpdate(4.5, forceConfig, true), true);
+  assert.equal(isVersionBlockedByForceUpdate(4.6, forceConfig, true), false);
   assert.equal(APP_THEMES.ps5.shortLabel.includes('PS5'), false);
   assert.equal(APP_THEMES.ps5.fullLabel.includes('PS5'), false);
 });
@@ -577,23 +580,23 @@ test('resolveEffectiveAppTheme, resolveThemeOnSystemSchemeChange, and cycleNextA
 
 test('resolveForceUpdateDownloadUrl and CARD_COLOR_PRESETS / resolveGradientRgbFallback work reliably', () => {
   assert.equal(
-    resolveForceUpdateDownloadUrl({ downloadUrl: '', repoPath: 'EzzO4ka/darkmusic', requiredVersion: 4.5 }),
-    'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5'
+    resolveForceUpdateDownloadUrl({ downloadUrl: '', repoPath: 'EzzO4ka/darkmusic', requiredVersion: 4.6 }),
+    'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6'
   );
   assert.equal(
     resolveForceUpdateDownloadUrl({
-      downloadUrl: 'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.4',
+      downloadUrl: 'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5',
       repoPath: 'EzzO4ka/darkmusic',
-      requiredVersion: 4.5
+      requiredVersion: 4.6
     }),
-    'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5'
+    'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6'
   );
   assert.equal(
     resolveForceUpdateDownloadUrl({
-      downloadUrl: 'https://example.com/DarkMusic-Setup-4.5.exe',
-      requiredVersion: 4.5
+      downloadUrl: 'https://example.com/DarkMusic-Setup-4.6.exe',
+      requiredVersion: 4.6
     }),
-    'https://example.com/DarkMusic-Setup-4.5.exe'
+    'https://example.com/DarkMusic-Setup-4.6.exe'
   );
 
   assert.ok(CARD_COLOR_PRESETS.length >= 18);
@@ -606,35 +609,34 @@ test('resolveForceUpdateDownloadUrl and CARD_COLOR_PRESETS / resolveGradientRgbF
   assert.deepEqual(fallbackRgb.primary, [147, 51, 234]);
 });
 
-test('v4.6 forceUpdate blocks all versions below 4.5 while permitting 4.5 and 4.6', () => {
+test('v4.6 forceUpdate blocks all old versions including 4.5 while permitting 4.6', () => {
   assert.equal(APP_LATEST_BUILD_VERSION, 4.6);
-  assert.equal(APP_MIN_SUPPORTED_VERSION, 4.5);
+  assert.equal(APP_MIN_SUPPORTED_VERSION, 4.6);
 
   const v46Policy = {
     active: true,
-    requiredVersion: 4.5,
-    blockedVersions: [1, 2, 3, 3.1, 4, 4.1, 4.2, 4.3, 4.4]
+    requiredVersion: 4.6,
+    blockedVersions: [1, 2, 3, 3.1, 4, 4.1, 4.2, 4.3, 4.4, 4.5]
   };
 
-  for (const oldVer of [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4]) {
+  for (const oldVer of [1.0, 2.0, 3.0, 3.1, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5]) {
     assert.equal(isVersionBlockedByForceUpdate(oldVer, v46Policy), true, `Version ${oldVer} must be blocked`);
   }
-  assert.equal(isVersionBlockedByForceUpdate(4.5, v46Policy), false, 'Version 4.5 must stay allowed');
   assert.equal(isVersionBlockedByForceUpdate(4.6, v46Policy), false, 'Version 4.6 must be allowed');
 
   assert.equal(
     resolveForceUpdateDownloadUrl({
       downloadUrl: '',
       repoPath: 'EzzO4ka/darkmusic',
-      requiredVersion: 4.5,
+      requiredVersion: 4.6,
       latestVersion: 4.6
     }),
     'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6'
   );
   assert.equal(
     resolveForceUpdateDownloadUrl({
-      downloadUrl: 'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.4',
-      requiredVersion: 4.5,
+      downloadUrl: 'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.5',
+      requiredVersion: 4.6,
       latestVersion: 4.6
     }),
     'https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.6'
@@ -748,6 +750,92 @@ test('Equal-power crossfade maintains constant perceived power and respects play
       crossfadeSeconds: 6,
       currentTime: 4,
       duration: 6.5
+    }),
+    false
+  );
+  // Do NOT trigger dual-deck crossfade while hidden in background
+  assert.equal(
+    shouldStartCrossfade({
+      isPlaying: true,
+      isRepeat: false,
+      isCrossfading: false,
+      crossfadeSeconds: 3,
+      currentTime: 178,
+      duration: 180,
+      isDocumentHidden: true
+    }),
+    false
+  );
+
+  // Hardware-clock equal-power curves maintain constant power (sin^2 + cos^2 == 1)
+  const curves = buildEqualPowerCrossfadeCurves(17);
+  assert.equal(curves.outCurve.length, 17);
+  assert.equal(curves.inCurve.length, 17);
+  assert.ok(Math.abs(curves.outCurve[0] - 1) < 1e-5);
+  assert.ok(Math.abs(curves.inCurve[0]) < 1e-5);
+  assert.ok(Math.abs(curves.outCurve[16]) < 1e-5);
+  assert.ok(Math.abs(curves.inCurve[16] - 1) < 1e-5);
+  const midPow = curves.outCurve[8] * curves.outCurve[8] + curves.inCurve[8] * curves.inCurve[8];
+  assert.ok(Math.abs(midPow - 1) < 0.001);
+
+  // Background playback watchdog catches ended or near-end paused tracks without double-firing
+  assert.equal(
+    shouldAutoAdvanceStalledTrack({
+      isPlaying: true,
+      isTransitioningTrack: false,
+      isCrossfading: false,
+      ended: true,
+      paused: true,
+      currentTime: 180,
+      duration: 180
+    }),
+    true
+  );
+  assert.equal(
+    shouldAutoAdvanceStalledTrack({
+      isPlaying: true,
+      isTransitioningTrack: false,
+      isCrossfading: false,
+      ended: false,
+      paused: true,
+      currentTime: 179.85,
+      duration: 180
+    }),
+    true
+  );
+  assert.equal(
+    shouldAutoAdvanceStalledTrack({
+      isPlaying: true,
+      isTransitioningTrack: false,
+      isCrossfading: false,
+      ended: false,
+      paused: false,
+      currentTime: 120,
+      duration: 180
+    }),
+    false
+  );
+  assert.equal(
+    shouldAutoAdvanceStalledTrack({
+      isPlaying: false,
+      isTransitioningTrack: false,
+      isCrossfading: false,
+      ended: true,
+      paused: true,
+      currentTime: 180,
+      duration: 180
+    }),
+    false
+  );
+  assert.equal(
+    shouldAutoAdvanceStalledTrack({
+      isPlaying: true,
+      isTransitioningTrack: true,
+      isCrossfading: false,
+      ended: true,
+      paused: true,
+      currentTime: 180,
+      duration: 180
     }),
     false
   );

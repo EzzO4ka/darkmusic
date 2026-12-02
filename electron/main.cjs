@@ -1,6 +1,13 @@
 const { app, BrowserWindow, shell, nativeTheme } = require('electron');
 const path = require('path');
 
+// Keep background audio, timers, and track transitions running smoothly
+// when the desktop window is minimized or covered by other apps.
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 let mainWindow = null;
 let pendingDeepLinkUrl = null;
 
@@ -113,9 +120,12 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: true
+      sandbox: true,
+      backgroundThrottling: false
     }
   });
+
+  mainWindow.webContents.setBackgroundThrottling(false);
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();

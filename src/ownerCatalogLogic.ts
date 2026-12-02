@@ -663,7 +663,7 @@ export function isVersionBlockedByForceUpdate(
   if (!forceUpdate || !forceUpdate.active) {
     return false;
   }
-  const reqVer = Number(forceUpdate.requiredVersion) || 4.5;
+  const reqVer = Number(forceUpdate.requiredVersion) || APP_MIN_SUPPORTED_VERSION;
   const blockedList = Array.isArray(forceUpdate.blockedVersions)
     ? forceUpdate.blockedVersions.map((v) => Number(v)).filter((v) => !Number.isNaN(v) && v < reqVer - 0.0001)
     : [];
@@ -1052,7 +1052,7 @@ export function resolveFullscreenPlayerBackdropUrl(params: {
 }
 
 export const APP_LATEST_BUILD_VERSION = 4.6;
-export const APP_MIN_SUPPORTED_VERSION = 4.5;
+export const APP_MIN_SUPPORTED_VERSION = 4.6;
 
 export function resolveForceUpdateDownloadUrl(params: {
   downloadUrl?: string | null;
@@ -1068,8 +1068,8 @@ export function resolveForceUpdateDownloadUrl(params: {
   );
   const raw = String(params.downloadUrl || '').trim();
   if (/^https?:\/\//i.test(raw)) {
-    if (targetVer >= 4.5 && /v\.4\.[0-4]\b/i.test(raw)) {
-      return raw.replace(/v\.4\.[0-4]\b/gi, `v.${targetVer.toFixed(1)}`);
+    if (targetVer >= 4.6 && /v\.4\.[0-5]\b/i.test(raw)) {
+      return raw.replace(/v\.4\.[0-5]\b/gi, `v.${targetVer.toFixed(1)}`);
     }
     return raw;
   }
@@ -1422,6 +1422,22 @@ export function computeEqualPowerCrossfadeGains(progress01: number): {
   };
 }
 
+export function buildEqualPowerCrossfadeCurves(steps: number = 32): {
+  outCurve: Float32Array;
+  inCurve: Float32Array;
+} {
+  const count = Math.max(2, Math.min(256, Math.round(Number(steps) || 32)));
+  const outCurve = new Float32Array(count);
+  const inCurve = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const { outGain, inGain } = computeEqualPowerCrossfadeGains(t);
+    outCurve[i] = outGain;
+    inCurve[i] = inGain;
+  }
+  return { outCurve, inCurve };
+}
+
 export function shouldStartCrossfade(params: {
   isPlaying: boolean;
   isRepeat: boolean;
@@ -1429,9 +1445,16 @@ export function shouldStartCrossfade(params: {
   crossfadeSeconds: number;
   currentTime: number;
   duration: number;
+  isDocumentHidden?: boolean;
 }): boolean {
   const cfSec = clampCrossfadeSeconds(params.crossfadeSeconds);
   if (!params.isPlaying || params.isRepeat || params.isCrossfading || cfSec <= 0) {
+    return false;
+  }
+  // Never initiate dual-deck crossfade when page/app is hidden in background:
+  // mobile OS / WebView may reject play() on the secondary deck or freeze rAF.
+  // Keeping single-deck playback in background ensures reliable ended -> nextTrack.
+  if (params.isDocumentHidden) {
     return false;
   }
   const dur = Number(params.duration);
@@ -1444,6 +1467,29 @@ export function shouldStartCrossfade(params: {
   }
   const remaining = dur - cur;
   return remaining <= cfSec && remaining > 0.15;
+}
+
+export function shouldAutoAdvanceStalledTrack(params: {
+  isPlaying: boolean;
+  isTransitioningTrack: boolean;
+  isCrossfading: boolean;
+  ended: boolean;
+  paused: boolean;
+  currentTime: number;
+  duration: number;
+}): boolean {
+  if (!params.isPlaying || params.isTransitioningTrack || params.isCrossfading) {
+    return false;
+  }
+  if (params.ended) {
+    return true;
+  }
+  const dur = Number(params.duration);
+  const cur = Number(params.currentTime);
+  if (params.paused && Number.isFinite(dur) && dur > 1 && Number.isFinite(cur) && cur >= dur - 0.25) {
+    return true;
+  }
+  return false;
 }
 
 // =========================================================================
