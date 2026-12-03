@@ -338,12 +338,13 @@
       "artistId": "art_ms_dolboeb_1794211002271",
       "albumId": "",
       "filePath": "tracks/art_ms_dolboeb_1794211002271/Avega - Передай (feat. Паша Техник, Гради).mp3",
-      "coverFile": "covers/Screenshot.png",
+      "coverFile": "covers/Screenshot.jpg",
       "duration": "3:09",
       "year": 2018,
       "isNew": false,
       "isExplicit": true,
-      "createdAt": 1796335362043
+      "createdAt": 1796335362043,
+      "featArtistId": ""
     },
     {
       "id": "trk_1795132716658",
@@ -855,5 +856,5 @@
     "active": true,
     "updatedAt": 1796300000000
   },
-  "updatedAt": 1796335362044
+  "updatedAt": 1796335765926
 }
