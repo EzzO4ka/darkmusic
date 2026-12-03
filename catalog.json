@@ -333,6 +333,19 @@
   ],
   "customTracks": [
     {
+      "id": "trk_1796335362043",
+      "title": "Передай",
+      "artistId": "art_ms_dolboeb_1794211002271",
+      "albumId": "",
+      "filePath": "tracks/art_ms_dolboeb_1794211002271/Avega - Передай (feat. Паша Техник, Гради).mp3",
+      "coverFile": "covers/Screenshot.png",
+      "duration": "3:09",
+      "year": 2018,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1796335362043
+    },
+    {
       "id": "trk_1795132716658",
       "title": "Наш самолёт",
       "artistId": "art_aleksandr_pistoletov_1795132365908",
@@ -842,5 +855,5 @@
     "active": true,
     "updatedAt": 1796300000000
   },
-  "updatedAt": 1796333383994
+  "updatedAt": 1796335362044
 }
