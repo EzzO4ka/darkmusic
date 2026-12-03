@@ -88,7 +88,7 @@
     "mc_geich": "from-amber-600 via-orange-950 to-zinc-950",
     "mc_makaka": "from-sky-600 via-blue-950 to-zinc-950",
     "mc_ezdit": "from-amber-600 via-orange-950 to-zinc-950",
-    "mc_ms_evvlampiya": "from-rose-600 via-red-900 to-zinc-950",
+    "mc_ms_evvlampiya": "from-zinc-500 via-neutral-800 to-black",
     "mc_tymashenka": "from-rose-600 via-red-900 to-zinc-950",
     "art_ms_dolboeb_1794211002271": "from-emerald-600 via-teal-900 to-zinc-950",
     "art_aleksandr_pistoletov_1795132365908": "from-slate-500 via-zinc-800 to-black"
@@ -107,7 +107,7 @@
       "id": "mc_ms_evvlampiya",
       "name": "МС ЕВВЛАМПИЯ",
       "role": "Рэп",
-      "gradient": "from-rose-600 via-red-900 to-zinc-950",
+      "gradient": "from-zinc-500 via-neutral-800 to-black",
       "icon": "fa-skull",
       "avatarFile": "avatars/mc_ms_evvlampiya.jpg",
       "bannerFile": "banners/mc_ms_evvlampiya2.jpg",
@@ -842,5 +842,5 @@
     "active": true,
     "updatedAt": 1796300000000
   },
-  "updatedAt": 1796333368978
+  "updatedAt": 1796333383994
 }
