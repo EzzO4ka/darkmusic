@@ -333,6 +333,32 @@
   ],
   "customTracks": [
     {
+      "id": "trk_1796671402596",
+      "title": "Номера",
+      "artistId": "art_ms_dolboeb_1794211002271",
+      "albumId": "",
+      "filePath": "tracks/art_ms_dolboeb_1794211002271/2_5239996028245030535.mp3",
+      "coverFile": "covers/2026-12-07_22-17-05.png",
+      "duration": "3:43",
+      "year": 2012,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1796671402596
+    },
+    {
+      "id": "trk_1796671343497",
+      "title": "Windows",
+      "artistId": "art_ms_dolboeb_1794211002271",
+      "albumId": "",
+      "filePath": "tracks/art_ms_dolboeb_1794211002271/2_5239996028245030530.mp3",
+      "coverFile": "covers/VZ8ZfHSFmfGw8YBKstgddlxg4uUDOdOmzrDXcQxkQPAOZGUsdeHW-nN3MBx2rj6Zi6Gs4GA0uw3jK2Ys6AHzr9vP.jpg",
+      "duration": "2:15",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1796671343497
+    },
+    {
       "id": "trk_1796335362043",
       "title": "Передай",
       "artistId": "art_ms_dolboeb_1794211002271",
@@ -856,5 +882,5 @@
     "active": true,
     "updatedAt": 1796300000000
   },
-  "updatedAt": 1796335765926
+  "updatedAt": 1796671402596
 }
