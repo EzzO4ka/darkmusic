@@ -333,6 +333,19 @@
   ],
   "customTracks": [
     {
+      "id": "trk_1796713312533",
+      "title": "Город Химки",
+      "artistId": "art_ms_dolboeb_1794211002271",
+      "albumId": "",
+      "filePath": "tracks/art_ms_dolboeb_1794211002271/Александр Разгуляев - Город Химки (hitmos.fm).mp3",
+      "coverFile": "covers/6800.jpg",
+      "duration": "3:15",
+      "year": 2020,
+      "isNew": false,
+      "isExplicit": false,
+      "createdAt": 1796713312533
+    },
+    {
       "id": "trk_1796671402596",
       "title": "Номера",
       "artistId": "art_ms_dolboeb_1794211002271",
@@ -882,5 +895,5 @@
     "active": true,
     "updatedAt": 1796300000000
   },
-  "updatedAt": 1796671402596
+  "updatedAt": 1796713312534
 }
