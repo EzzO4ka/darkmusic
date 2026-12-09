@@ -1,4 +1,4 @@
-// Dark Music Service Worker v4.6 — Autonomous Background Push & Catalog Sync Engine
+// Dark Music Service Worker v4.7 — Autonomous Background Push & Catalog Sync Engine
 const SW_DB_NAME = 'DarkMusicSWPushDB';
 const SW_STORE_NAME = 'sw_state';
 const DEFAULT_GITHUB_REPO = 'EzzO4ka/darkmusic';
@@ -393,7 +393,7 @@ self.addEventListener('activate', (event) => {
     Promise.all([
       self.clients.claim(),
       typeof caches !== 'undefined'
-        ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        ? caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== 'dark-music-legend-vault-v1').map((k) => caches.delete(k))))
         : Promise.resolve()
     ]).then(() => checkAndDispatchBackgroundNotifications(true))
   );
