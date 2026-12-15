@@ -661,19 +661,6 @@
       "isNew": false
     },
     {
-      "id": "trk_1797356095830",
-      "title": "Перезвон",
-      "artistId": "mc_ezdit",
-      "albumId": "alb_1797356067951",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - ПЕРЕЗВОН.MP3",
-      "coverFile": "",
-      "duration": "9:23",
-      "year": 2026,
-      "isNew": false,
-      "isExplicit": false,
-      "createdAt": 1797356095830
-    },
-    {
       "isExplicit": true,
       "duration": "1:05",
       "createdAt": 1792605018896,
@@ -685,6 +672,19 @@
       "artistId": "mc_ezdit",
       "isNew": false,
       "year": 2024
+    },
+    {
+      "id": "trk_1797356095830",
+      "title": "Перезвон",
+      "artistId": "mc_ezdit",
+      "albumId": "alb_1797356067951",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - ПЕРЕЗВОН.MP3",
+      "coverFile": "",
+      "duration": "9:23",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": false,
+      "createdAt": 1797356095830
     },
     {
       "year": 2024,
@@ -920,5 +920,5 @@
     "active": true,
     "updatedAt": 1796837141385
   },
-  "updatedAt": 1797356294561
+  "updatedAt": 1797356296883
 }
