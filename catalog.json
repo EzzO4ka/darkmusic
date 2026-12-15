@@ -438,19 +438,6 @@
       "createdAt": 1795132626451
     },
     {
-      "id": "trk_1797356095830",
-      "title": "Перезвон",
-      "artistId": "mc_ezdit",
-      "albumId": "alb_1797356067951",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - ПЕРЕЗВОН.MP3",
-      "coverFile": "",
-      "duration": "9:23",
-      "year": 2026,
-      "isNew": false,
-      "isExplicit": false,
-      "createdAt": 1797356095830
-    },
-    {
       "id": "trk_1793566754812",
       "title": "Лирика Житухи",
       "artistId": "mc_ezdit",
@@ -463,6 +450,19 @@
       "isNew": false,
       "isExplicit": true,
       "createdAt": 1793566754812
+    },
+    {
+      "id": "trk_1797356095830",
+      "title": "Перезвон",
+      "artistId": "mc_ezdit",
+      "albumId": "alb_1797356067951",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - ПЕРЕЗВОН.MP3",
+      "coverFile": "",
+      "duration": "9:23",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": false,
+      "createdAt": 1797356095830
     },
     {
       "id": "trk_1794872432327",
@@ -920,5 +920,5 @@
     "active": true,
     "updatedAt": 1796837141385
   },
-  "updatedAt": 1797356282253
+  "updatedAt": 1797356284629
 }
