@@ -809,11 +809,11 @@
     "createdAt": 1795211155513
   },
   "pinnedBroadcast": {
-    "id": "",
+    "id": "pin_1797643481317",
     "title": "Ведутся технические работы",
-    "message": "Временно возможны перебои в работе приложения.",
-    "active": false,
-    "updatedAt": 1794307891426
+    "message": "Временно не работает смена иконок",
+    "active": true,
+    "updatedAt": 1797643481317
   },
   "forceUpdate": {
     "active": true,
@@ -844,5 +844,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1797643455841
+  "updatedAt": 1797643481320
 }
