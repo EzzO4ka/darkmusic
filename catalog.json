@@ -794,12 +794,12 @@
     "MCTEST"
   ],
   "systemPushBroadcast": {
-    "id": "push_1795211137132",
+    "id": "",
     "title": "🎵 Новый релиз!",
     "message": "МС ЕВЛАМПИЯ – Христианская душа",
     "imageFile": "logo.png",
-    "active": true,
-    "createdAt": 1795211137132
+    "active": false,
+    "createdAt": 1797643455838
   },
   "tempBroadcast": {
     "id": "",
@@ -844,5 +844,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1797600000000
+  "updatedAt": 1797643455841
 }
