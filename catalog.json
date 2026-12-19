@@ -32,7 +32,7 @@
     "mc_geich": "Российский рэп исполнитель, продюсер, контентмейкер. Стал популярен благодаря \"Элиты\" Татьяны Леонидовны. Писал рофленные текста про Ахмада и себя. Продюсировал МС МАКАКУ.",
     "mc_makaka": "МС МАКАКА — самая взрывная энергия объединения Dark Music. Король школьного и дворового русского рэпа. Стал популярен в школе благодаря его продюсерам Максиму и Алексею. Обрёл известность в 2023 году после выхода первого альбома \"ЗАГЕЕВ\".",
     "mc_ezdit": "Питерский рэп-исполнитель. Его главная фишка - записать вокал, одновременно выдумывая текст из головы. Все треки не имеют определённого смысла - и так нормально.",
-    "mc_ms_evvlampiya": "Легендарная гадалка из Питера которой 85848 лет решила стать артисткой и выпускать свои треки и стать божеством под названием Евлишну",
+    "mc_ms_evvlampiya": "Лендарная гадалка из Питера которой 85848 лет решила стать артисткой и выпускать свои треки и стать божеством под названием Евлишну",
     "mc_tymashenka": "TYMASHENKA — резидент каталога Dark Music.",
     "art_ms_dolboeb_1794211002271": "Какой то конченый долбоеб записывает полную хуйню",
     "art_aleksandr_pistoletov_1795132365908": "Легенда своего времени"
@@ -88,7 +88,7 @@
     "mc_geich": "from-amber-600 via-orange-950 to-zinc-950",
     "mc_makaka": "from-sky-600 via-blue-950 to-zinc-950",
     "mc_ezdit": "from-amber-600 via-orange-950 to-zinc-950",
-    "mc_ms_evvlampiya": "from-zinc-500 via-neutral-800 to-black",
+    "mc_ms_evvlampiya": "from-rose-600 via-red-900 to-zinc-950",
     "mc_tymashenka": "from-rose-600 via-red-900 to-zinc-950",
     "art_ms_dolboeb_1794211002271": "from-emerald-600 via-teal-900 to-zinc-950",
     "art_aleksandr_pistoletov_1795132365908": "from-slate-500 via-zinc-800 to-black"
@@ -107,11 +107,11 @@
       "id": "mc_ms_evvlampiya",
       "name": "МС ЕВВЛАМПИЯ",
       "role": "Рэп",
-      "gradient": "from-zinc-500 via-neutral-800 to-black",
+      "gradient": "from-rose-600 via-red-900 to-zinc-950",
       "icon": "fa-skull",
       "avatarFile": "avatars/mc_ms_evvlampiya.jpg",
       "bannerFile": "banners/mc_ms_evvlampiya2.jpg",
-      "bio": "Легендарная гадалка из Питера которой 85848 лет решила стать артисткой и выпускать свои треки и стать божеством под названием Евлишну",
+      "bio": "Лендарная гадалка из Питера которой 85848 лет решила стать артисткой и выпускать свои треки и стать божеством под названием Евлишну",
       "facts": [
         "Ей 85848 лет",
         "Первая песня Евлампии - \"Христианская душа\" , больно на что-то похожа..."
@@ -226,16 +226,6 @@
   ],
   "customAlbums": [
     {
-      "id": "alb_1797356067951",
-      "title": "Перезвон",
-      "artistId": "mc_ezdit",
-      "type": "СИНГЛ",
-      "year": 2026,
-      "coverFile": "covers/alb_release_1797356037734.jpg",
-      "gradient": "from-rose-600 via-red-900 to-zinc-950",
-      "isExplicit": false
-    },
-    {
       "id": "alb_1795088364552",
       "title": "Христианская душа",
       "artistId": "mc_ms_evvlampiya",
@@ -343,73 +333,6 @@
   ],
   "customTracks": [
     {
-      "id": "trk_1795088733117",
-      "title": "Христианская душа",
-      "artistId": "mc_ms_evvlampiya",
-      "featArtistId": "mc_ezdit",
-      "albumId": "alb_1795088364552",
-      "filePath": "tracks/mc_ms_evvlampiya/Еввлампия - Христианская душа.MP3",
-      "coverFile": "",
-      "duration": "5:28",
-      "year": 2026,
-      "isNew": true,
-      "isExplicit": true,
-      "createdAt": 1795088733118
-    },
-    {
-      "id": "trk_1796775973421",
-      "title": "Город Химки",
-      "artistId": "art_ms_dolboeb_1794211002271",
-      "albumId": "",
-      "filePath": "tracks/art_ms_dolboeb_1794211002271/Александр Разгуляев - Город Химки (hitmos.fm).mp3",
-      "coverFile": "covers/Khimki.jpg",
-      "duration": "3:15",
-      "year": 2020,
-      "isNew": false,
-      "isExplicit": false,
-      "createdAt": 1796775973421
-    },
-    {
-      "id": "trk_1796671402596",
-      "title": "Номера",
-      "artistId": "art_ms_dolboeb_1794211002271",
-      "albumId": "",
-      "filePath": "tracks/art_ms_dolboeb_1794211002271/2_5239996028245030535.mp3",
-      "coverFile": "covers/2026-12-07_22-17-05.png",
-      "duration": "3:43",
-      "year": 2012,
-      "isNew": false,
-      "isExplicit": true,
-      "createdAt": 1796671402596
-    },
-    {
-      "id": "trk_1796671343497",
-      "title": "Windows",
-      "artistId": "art_ms_dolboeb_1794211002271",
-      "albumId": "",
-      "filePath": "tracks/art_ms_dolboeb_1794211002271/2_5239996028245030530.mp3",
-      "coverFile": "covers/VZ8ZfHSFmfGw8YBKstgddlxg4uUDOdOmzrDXcQxkQPAOZGUsdeHW-nN3MBx2rj6Zi6Gs4GA0uw3jK2Ys6AHzr9vP.jpg",
-      "duration": "2:15",
-      "year": 2026,
-      "isNew": false,
-      "isExplicit": true,
-      "createdAt": 1796671343497
-    },
-    {
-      "id": "trk_1796335362043",
-      "title": "Передай",
-      "artistId": "art_ms_dolboeb_1794211002271",
-      "albumId": "",
-      "filePath": "tracks/art_ms_dolboeb_1794211002271/Avega - Передай (feat. Паша Техник, Гради).mp3",
-      "coverFile": "covers/Screenshot.jpg",
-      "duration": "3:09",
-      "year": 2018,
-      "isNew": false,
-      "isExplicit": true,
-      "createdAt": 1796335362043,
-      "featArtistId": ""
-    },
-    {
       "id": "trk_1795132716658",
       "title": "Наш самолёт",
       "artistId": "art_aleksandr_pistoletov_1795132365908",
@@ -438,6 +361,20 @@
       "createdAt": 1795132626451
     },
     {
+      "id": "trk_1795088733117",
+      "title": "Христианская душа",
+      "artistId": "mc_ms_evvlampiya",
+      "featArtistId": "mc_ezdit",
+      "albumId": "alb_1795088364552",
+      "filePath": "tracks/mc_ms_evvlampiya/Еввлампия - Христианская душа.MP3",
+      "coverFile": "",
+      "duration": "5:28",
+      "year": 2026,
+      "isNew": true,
+      "isExplicit": true,
+      "createdAt": 1795088733118
+    },
+    {
       "id": "trk_1793566754812",
       "title": "Лирика Житухи",
       "artistId": "mc_ezdit",
@@ -450,19 +387,6 @@
       "isNew": false,
       "isExplicit": true,
       "createdAt": 1793566754812
-    },
-    {
-      "id": "trk_1794062482767",
-      "title": "115 причин не ехать в Выборг",
-      "artistId": "mc_ezdit",
-      "albumId": "alb_1794065945442",
-      "filePath": "tracks/mc_ezdit/Untitled-Bounce.mp3",
-      "coverFile": "covers/Ночная операция отклонена.png",
-      "duration": "2:27",
-      "year": 2026,
-      "isNew": true,
-      "isExplicit": true,
-      "createdAt": 1794062482768
     },
     {
       "id": "trk_1794872432327",
@@ -492,17 +416,17 @@
       "createdAt": 1794211260337
     },
     {
-      "isNew": false,
-      "duration": "1:05",
-      "year": 2024,
-      "isExplicit": true,
-      "filePath": "tracks/mc_ezdit/МС Ездить Что делать вегодня....mp3",
-      "createdAt": 1792605138686,
+      "id": "trk_1794062482767",
+      "title": "115 причин не ехать в Выборг",
       "artistId": "mc_ezdit",
-      "coverFile": "",
-      "title": "Что делать сегодня",
-      "albumId": "alb_1792604400709",
-      "id": "trk_1792605138686"
+      "albumId": "alb_1794065945442",
+      "filePath": "tracks/mc_ezdit/Untitled-Bounce.mp3",
+      "coverFile": "covers/Ночная операция отклонена.png",
+      "duration": "2:27",
+      "year": 2026,
+      "isNew": true,
+      "isExplicit": true,
+      "createdAt": 1794062482768
     },
     {
       "id": "trk_1792613045145",
@@ -635,6 +559,19 @@
       "coverFile": ""
     },
     {
+      "isNew": false,
+      "duration": "1:05",
+      "year": 2024,
+      "isExplicit": true,
+      "filePath": "tracks/mc_ezdit/МС Ездить Что делать вегодня....mp3",
+      "createdAt": 1792605138686,
+      "artistId": "mc_ezdit",
+      "coverFile": "",
+      "title": "Что делать сегодня",
+      "albumId": "alb_1792604400709",
+      "id": "trk_1792605138686"
+    },
+    {
       "filePath": "tracks/mc_ezdit/МС Ездить Протухшое яйцо.mp3",
       "artistId": "mc_ezdit",
       "isExplicit": false,
@@ -737,19 +674,6 @@
       "coverFile": "covers/alb_mamapapa.jpg",
       "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
       "createdAt": 1792597878782
-    },
-    {
-      "id": "trk_1797356095830",
-      "title": "Перезвон",
-      "artistId": "mc_ezdit",
-      "albumId": "alb_1797356067951",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - ПЕРЕЗВОН.MP3",
-      "coverFile": "",
-      "duration": "9:23",
-      "year": 2026,
-      "isNew": false,
-      "isExplicit": false,
-      "createdAt": 1797356095830
     },
     {
       "title": "Шляпка гриба",
@@ -867,16 +791,15 @@
     "news_1793576344447",
     "alb_1793291266274",
     "trk_1793291266274",
-    "MCTEST",
-    "trk_1796713312533"
+    "MCTEST"
   ],
   "systemPushBroadcast": {
-    "id": "",
+    "id": "push_1795211137132",
     "title": "🎵 Новый релиз!",
     "message": "МС ЕВЛАМПИЯ – Христианская душа",
     "imageFile": "logo.png",
-    "active": false,
-    "createdAt": 1796300000001
+    "active": true,
+    "createdAt": 1795211137132
   },
   "tempBroadcast": {
     "id": "",
@@ -894,7 +817,7 @@
   },
   "forceUpdate": {
     "active": true,
-    "requiredVersion": 4.7,
+    "requiredVersion": 4.8,
     "blockedVersions": [
       1,
       2,
@@ -906,19 +829,20 @@
       4.3,
       4.4,
       4.5,
-      4.6
+      4.6,
+      4.7
     ],
-    "downloadUrl": "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.7",
-    "message": "Данная версия больше не работает. Установите новую версию v4.7 по кнопке ниже.",
-    "updatedAt": 1796400000000
+    "downloadUrl": "https://github.com/EzzO4ka/darkmusic/releases/tag/v.4.8",
+    "message": "Данная версия больше не работает. Установите новую версию v4.8 по кнопке ниже.",
+    "updatedAt": 1797600000000
   },
   "whatsNew": {
-    "id": "wn_1796837141385",
-    "title": "Что нового в v4.7?",
-    "content": "👑 НОВАЯ ВЕРСИЯ DARK MUSIC v4.7!\n• Новогодний Дроп обновлён: 7 заданий, сохранение прогресса, ритм-мини-игра «Beat Drop» и вечные награды — значок и эксклюзивная тема «Легенда Dark Music» (сохраняются навсегда).\n• Регулировка скорости воспроизведения (0.5x – 2x) в плеере.\n• Виброотклики с настройкой включения/выключения + кнопки Репозитория и ТГ-канала в Настройках.\n• Исправлены ползунки эквалайзера, переключение треков, иконка настроек на телефоне и компактные альбомы на ПК.\n• Заблокированы все старые версии (v4.6 и ниже).",
-    "version": 4.7,
+    "id": "wn_1797600000000",
+    "title": "Что нового в v4.8?",
+    "content": "🎨 НОВАЯ ВЕРСИЯ DARK MUSIC v4.8!\n• Кастомные иконки приложения под каждую тему (Тёмная, Неон, GTA VI, Контур, Новогодняя, Светлая и эксклюзивная золотая «Легенда») — меняются автоматически вместе с темой или выбираются вручную в Настройках.\n• Настоящая смена иконки ярлыка на Android и иконки окна на ПК.\n• Исправлены виброотклики на Android (VibratorManager + чёткие тактильные паттерны), а в ПК-версии виброотклики полностью убраны.\n• Заблокированы все старые версии (v4.7 и ниже).",
+    "version": 4.8,
     "active": true,
-    "updatedAt": 1796837141385
+    "updatedAt": 1797600000000
   },
-  "updatedAt": 1797356308534
+  "updatedAt": 1797600000000
 }

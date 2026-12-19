@@ -1051,8 +1051,8 @@ export function resolveFullscreenPlayerBackdropUrl(params: {
   return '';
 }
 
-export const APP_LATEST_BUILD_VERSION = 4.6;
-export const APP_MIN_SUPPORTED_VERSION = 4.6;
+export const APP_LATEST_BUILD_VERSION = 4.8;
+export const APP_MIN_SUPPORTED_VERSION = 4.8;
 
 export function resolveForceUpdateDownloadUrl(params: {
   downloadUrl?: string | null;
@@ -1068,8 +1068,8 @@ export function resolveForceUpdateDownloadUrl(params: {
   );
   const raw = String(params.downloadUrl || '').trim();
   if (/^https?:\/\//i.test(raw)) {
-    if (targetVer >= 4.6 && /v\.4\.[0-5]\b/i.test(raw)) {
-      return raw.replace(/v\.4\.[0-5]\b/gi, `v.${targetVer.toFixed(1)}`);
+    if (targetVer >= 4.8 && /v\.4\.[0-7]\b/i.test(raw)) {
+      return raw.replace(/v\.4\.[0-7]\b/gi, `v.${targetVer.toFixed(1)}`);
     }
     return raw;
   }
@@ -1159,7 +1159,7 @@ export function resolveRightSidebarArtistCards<T extends { id: string }>(
   return cards;
 }
 
-export type AppThemeId = 'dark' | 'ps5' | 'light' | 'gta6' | 'mono' | 'newyear';
+export type AppThemeId = 'dark' | 'ps5' | 'light' | 'gta6' | 'mono' | 'newyear' | 'legend';
 
 export interface AppThemeDescriptor {
   id: AppThemeId;
@@ -1167,6 +1167,7 @@ export interface AppThemeDescriptor {
   fullLabel: string;
   description: string;
   icon: string;
+  exclusive?: boolean;
 }
 
 export const APP_THEMES: Record<AppThemeId, AppThemeDescriptor> = {
@@ -1211,27 +1212,46 @@ export const APP_THEMES: Record<AppThemeId, AppThemeDescriptor> = {
     fullLabel: 'Новогодняя (Зимняя сказка)',
     description: 'Хвойная ночь, тёплое золото огней, морозное стекло и лёгкие падающие снежинки',
     icon: 'fa-snowflake'
+  },
+  legend: {
+    id: 'legend',
+    shortLabel: 'Легенда',
+    fullLabel: 'Легенда Dark Music',
+    description: 'Эксклюзивная обсидианово-золотая тема за полное прохождение Новогоднего Дропа',
+    icon: 'fa-crown',
+    exclusive: true
   }
 };
+
+export function isThemeAllowedForUser(themeId: string, legendUnlocked: boolean): boolean {
+  const clean = String(themeId || '').trim().toLowerCase();
+  if (clean === 'legend') return Boolean(legendUnlocked);
+  return (
+    clean === 'dark' ||
+    clean === 'ps5' ||
+    clean === 'light' ||
+    clean === 'gta6' ||
+    clean === 'mono' ||
+    clean === 'newyear'
+  );
+}
 
 export function resolveEffectiveAppTheme(params: {
   savedTheme?: string | null;
   systemPrefersLight: boolean;
   previousOsScheme?: 'light' | 'dark' | null;
+  legendUnlocked?: boolean;
 }): AppThemeId {
   const currentOsScheme: AppThemeId = params.systemPrefersLight ? 'light' : 'dark';
+  const cleanSaved = String(params.savedTheme || '').trim().toLowerCase();
+  // Exclusive Legend theme stays active if explicitly selected by an unlocked Legend
+  if (cleanSaved === 'legend' && params.legendUnlocked) {
+    return 'legend';
+  }
   if (params.previousOsScheme && params.previousOsScheme !== currentOsScheme) {
     return currentOsScheme;
   }
-  const cleanSaved = String(params.savedTheme || '').trim().toLowerCase();
-  if (
-    cleanSaved === 'dark' ||
-    cleanSaved === 'ps5' ||
-    cleanSaved === 'light' ||
-    cleanSaved === 'gta6' ||
-    cleanSaved === 'mono' ||
-    cleanSaved === 'newyear'
-  ) {
+  if (isThemeAllowedForUser(cleanSaved, Boolean(params.legendUnlocked))) {
     return cleanSaved as AppThemeId;
   }
   return currentOsScheme;
@@ -1243,13 +1263,13 @@ export function resolveThemeOnSystemSchemeChange(
   return systemPrefersLight ? 'light' : 'dark';
 }
 
-export function cycleNextAppTheme(currentTheme: AppThemeId): AppThemeId {
-  if (currentTheme === 'dark') return 'ps5';
-  if (currentTheme === 'ps5') return 'gta6';
-  if (currentTheme === 'gta6') return 'mono';
-  if (currentTheme === 'mono') return 'newyear';
-  if (currentTheme === 'newyear') return 'light';
-  return 'dark';
+export function cycleNextAppTheme(currentTheme: AppThemeId, legendUnlocked: boolean = false): AppThemeId {
+  const order: AppThemeId[] = legendUnlocked
+    ? ['dark', 'ps5', 'gta6', 'mono', 'newyear', 'legend', 'light']
+    : ['dark', 'ps5', 'gta6', 'mono', 'newyear', 'light'];
+  const idx = order.indexOf(currentTheme);
+  if (idx === -1) return 'dark';
+  return order[(idx + 1) % order.length];
 }
 
 // =========================================================================
@@ -1496,22 +1516,24 @@ export function shouldAutoAdvanceStalledTrack(params: {
 // v4.6 — NEW YEAR EVENT («НОВОГОДНИЙ ДРОП DARK MUSIC») LOGIC
 // =========================================================================
 
+export const BEAT_DROP_TARGET_SCORE = 250;
+
 export interface NewYearQuestDefinition {
-  id: 'listen_3' | 'like_1' | 'open_gift' | 'tune_sound' | 'try_ny_theme';
+  id: 'listen_3' | 'like_1' | 'open_gift' | 'tune_sound' | 'try_ny_theme' | 'speed_mix' | 'minigame_win';
   title: string;
   description: string;
   target: number;
   points: number;
-  actionType: 'play' | 'like' | 'gift' | 'settings' | 'theme';
+  actionType: 'play' | 'like' | 'gift' | 'settings' | 'theme' | 'speed' | 'minigame';
 }
 
 export const NEW_YEAR_EVENT_QUESTS: NewYearQuestDefinition[] = [
   {
     id: 'listen_3',
     title: 'Новогодний марафон',
-    description: 'Включи 3 трека в Dark Music',
+    description: 'Включи 3 разных трека в Dark Music',
     target: 3,
-    points: 30,
+    points: 25,
     actionType: 'play'
   },
   {
@@ -1519,7 +1541,7 @@ export const NEW_YEAR_EVENT_QUESTS: NewYearQuestDefinition[] = [
     title: 'Трек в праздничный топ',
     description: 'Поставь лайк любимому треку',
     target: 1,
-    points: 20,
+    points: 15,
     actionType: 'like'
   },
   {
@@ -1527,7 +1549,7 @@ export const NEW_YEAR_EVENT_QUESTS: NewYearQuestDefinition[] = [
     title: 'Снежный дроп-сюрприз',
     description: 'Открой «Новогодний трек-подарок»',
     target: 1,
-    points: 25,
+    points: 20,
     actionType: 'gift'
   },
   {
@@ -1535,7 +1557,7 @@ export const NEW_YEAR_EVENT_QUESTS: NewYearQuestDefinition[] = [
     title: 'Студийный саунд',
     description: 'Включи эквалайзер или плавный переход в Настройках',
     target: 1,
-    points: 25,
+    points: 20,
     actionType: 'settings'
   },
   {
@@ -1545,6 +1567,22 @@ export const NEW_YEAR_EVENT_QUESTS: NewYearQuestDefinition[] = [
     target: 1,
     points: 20,
     actionType: 'theme'
+  },
+  {
+    id: 'speed_mix',
+    title: 'Ночной ремикс (Slowed / Nightcore)',
+    description: 'Измени скорость воспроизведения трека в плеере',
+    target: 1,
+    points: 20,
+    actionType: 'speed'
+  },
+  {
+    id: 'minigame_win',
+    title: 'Бит-Дроп: Новогодний сет',
+    description: `Набери ${BEAT_DROP_TARGET_SCORE}+ очков в мини-игре «Beat Drop»`,
+    target: BEAT_DROP_TARGET_SCORE,
+    points: 40,
+    actionType: 'minigame'
   }
 ];
 
@@ -1554,6 +1592,11 @@ export interface NewYearEventProgressState {
   giftsOpened: number;
   soundTuned: boolean;
   usedNewYearTheme: boolean;
+  speedChanged: boolean;
+  miniGameBestScore: number;
+  miniGameWon: boolean;
+  legendUnlocked: boolean;
+  legendUnlockedAt?: number;
   lastGiftTrackId?: string;
 }
 
@@ -1563,6 +1606,7 @@ export interface NewYearEventSummary {
   points: number;
   maxPoints: number;
   percent: number;
+  isLegendUnlocked: boolean;
   rankTitle: string;
   rankSubtitle: string;
   quests: Array<NewYearQuestDefinition & { current: number; completed: boolean }>;
@@ -1574,13 +1618,18 @@ export function computeNewYearEventProgress(state: Partial<NewYearEventProgressS
   const gifts = Math.max(0, Number(state.giftsOpened) || 0);
   const soundTuned = Boolean(state.soundTuned);
   const usedNyTheme = Boolean(state.usedNewYearTheme);
+  const speedChanged = Boolean(state.speedChanged);
+  const bestScore = Math.max(0, Math.floor(Number(state.miniGameBestScore) || 0));
+  const miniGameScore = state.miniGameWon ? Math.max(BEAT_DROP_TARGET_SCORE, bestScore) : Math.min(BEAT_DROP_TARGET_SCORE, bestScore);
 
   const progressMap: Record<NewYearQuestDefinition['id'], number> = {
     listen_3: Math.min(3, listened),
     like_1: Math.min(1, liked),
     open_gift: Math.min(1, gifts),
     tune_sound: soundTuned ? 1 : 0,
-    try_ny_theme: usedNyTheme ? 1 : 0
+    try_ny_theme: usedNyTheme ? 1 : 0,
+    speed_mix: speedChanged ? 1 : 0,
+    minigame_win: miniGameScore
   };
 
   let completedCount = 0;
@@ -1598,18 +1647,23 @@ export function computeNewYearEventProgress(state: Partial<NewYearEventProgressS
     return { ...q, current, completed };
   });
 
-  const percent = maxPoints > 0 ? Math.round((points / maxPoints) * 100) : 0;
+  const isLegendUnlocked = Boolean(state.legendUnlocked) || completedCount >= NEW_YEAR_EVENT_QUESTS.length;
+  const percent = isLegendUnlocked ? 100 : (maxPoints > 0 ? Math.round((points / maxPoints) * 100) : 0);
+
   let rankTitle = 'Гость вечера';
-  let rankSubtitle = 'Начни ивент — открывай подарки и слушай треки';
-  if (completedCount >= 5) {
+  let rankSubtitle = 'Выполняй задания и сыграй в Beat Drop, чтобы открыть статус и тему Легенды';
+  if (isLegendUnlocked) {
     rankTitle = 'Легенда Dark Music';
-    rankSubtitle = 'Все новогодние задания пройдены — ты главный на танцполе!';
+    rankSubtitle = 'Все испытания пройдены! Значок и эксклюзивная тема «Легенда» сохранены навсегда.';
+  } else if (completedCount >= 5) {
+    rankTitle = 'Хедлайнер Новогодней ночи';
+    rankSubtitle = 'Почти у цели — ещё чуть-чуть до значка и эксклюзивной темы Легенды!';
   } else if (completedCount >= 3) {
     rankTitle = 'Резидент Новогодней ночи';
-    rankSubtitle = 'Осталось совсем чуть-чуть до статуса Легенды';
+    rankSubtitle = 'Отличный темп! Загляни в мини-игру «Beat Drop» и настрой скорость трека.';
   } else if (completedCount >= 1) {
     rankTitle = 'Зимний битмейкер';
-    rankSubtitle = 'Отличный старт! Продолжай собирать снежинки';
+    rankSubtitle = 'Хороший старт! Продолжай собирать снежинки.';
   }
 
   return {
@@ -1618,10 +1672,337 @@ export function computeNewYearEventProgress(state: Partial<NewYearEventProgressS
     points,
     maxPoints,
     percent,
+    isLegendUnlocked,
     rankTitle,
     rankSubtitle,
     quests
   };
+}
+
+// =========================================================================
+// v4.6 — PLAYBACK SPEED, HAPTICS, PERMANENT LEGEND VAULT & BEAT DROP GAME
+// =========================================================================
+
+export const PLAYBACK_SPEED_PRESETS = [0.5, 0.75, 0.85, 1, 1.15, 1.25, 1.5, 1.75, 2] as const;
+
+export function clampPlaybackSpeed(rate: unknown): number {
+  const num = Number(rate);
+  if (!Number.isFinite(num)) return 1;
+  const clamped = Math.max(0.5, Math.min(2, num));
+  return Math.round(clamped * 20) / 20;
+}
+
+export function formatPlaybackSpeedLabel(rate: unknown): string {
+  const clean = clampPlaybackSpeed(rate);
+  const str = Number.isInteger(clean) ? String(clean) : String(Number(clean.toFixed(2)));
+  return `${str}x`;
+}
+
+export type HapticFeedbackKind = 'light' | 'medium' | 'heavy' | 'success' | 'error';
+
+export function resolveHapticPattern(
+  kind: HapticFeedbackKind,
+  enabled: boolean,
+  isDesktop = false
+): number | number[] | null {
+  if (!enabled || isDesktop) return null;
+  switch (kind) {
+    case 'light':
+      return 22;
+    case 'medium':
+      return 36;
+    case 'heavy':
+      return 55;
+    case 'success':
+      return [22, 42, 34];
+    case 'error':
+      return [38, 36, 38, 36, 38];
+    default:
+      return 22;
+  }
+}
+
+export interface AppIconOption {
+  id: AppThemeId;
+  label: string;
+  shortLabel: string;
+  filePath: string;
+  exclusive?: boolean;
+}
+
+export const APP_ICON_OPTIONS: AppIconOption[] = [
+  { id: 'dark', label: 'Тёмная классика', shortLabel: 'Тёмная', filePath: 'icons/icon-dark.png' },
+  { id: 'ps5', label: 'Неон стекло', shortLabel: 'Неон', filePath: 'icons/icon-ps5.png' },
+  { id: 'gta6', label: 'Vice City закат', shortLabel: 'GTA VI', filePath: 'icons/icon-gta6.png' },
+  { id: 'mono', label: 'Чёрно-белый контур', shortLabel: 'Контур', filePath: 'icons/icon-mono.png' },
+  { id: 'newyear', label: 'Новогодняя', shortLabel: 'Новый год', filePath: 'icons/icon-newyear.png' },
+  { id: 'light', label: 'Светлая', shortLabel: 'Светлая', filePath: 'icons/icon-light.png' },
+  { id: 'legend', label: 'Легенда Dark Music', shortLabel: 'Легенда', filePath: 'icons/icon-legend.png', exclusive: true }
+];
+
+export function resolveEffectiveAppIcon(params: {
+  iconPreference?: string | null;
+  activeTheme?: string | null;
+  legendUnlocked?: boolean;
+}): AppThemeId {
+  const validIds: AppThemeId[] = ['dark', 'ps5', 'gta6', 'mono', 'newyear', 'light', 'legend'];
+  const unlocked = Boolean(params.legendUnlocked);
+  const pref = String(params.iconPreference || 'auto').trim().toLowerCase();
+  const theme = String(params.activeTheme || 'dark').trim().toLowerCase();
+  const candidate = pref && pref !== 'auto' && validIds.includes(pref as AppThemeId) ? pref : theme;
+  if (!validIds.includes(candidate as AppThemeId)) return 'dark';
+  if (candidate === 'legend' && !unlocked) return 'dark';
+  return candidate as AppThemeId;
+}
+
+export interface PermanentLegendVault {
+  legendUnlocked: boolean;
+  legendUnlockedAt: number;
+  selectedTheme?: string;
+  listenedTrackIds: string[];
+  likedCount: number;
+  giftsOpened: number;
+  soundTuned: boolean;
+  usedNewYearTheme: boolean;
+  speedChanged: boolean;
+  miniGameBestScore: number;
+  miniGameWon: boolean;
+  lastGiftTrackId: string;
+  recentGiftIds: string[];
+}
+
+export function mergePermanentLegendVault(
+  a?: Partial<PermanentLegendVault> | null,
+  b?: Partial<PermanentLegendVault> | null
+): PermanentLegendVault {
+  const left = a && typeof a === 'object' ? a : {};
+  const right = b && typeof b === 'object' ? b : {};
+  const listened = Array.from(
+    new Set([
+      ...(Array.isArray(left.listenedTrackIds) ? left.listenedTrackIds : []),
+      ...(Array.isArray(right.listenedTrackIds) ? right.listenedTrackIds : [])
+    ].filter((x): x is string => typeof x === 'string' && x.length > 0))
+  );
+  const recentGifts = Array.from(
+    new Set([
+      ...(Array.isArray(left.recentGiftIds) ? left.recentGiftIds : []),
+      ...(Array.isArray(right.recentGiftIds) ? right.recentGiftIds : [])
+    ].filter((x): x is string => typeof x === 'string' && x.length > 0))
+  ).slice(-8);
+
+  const miniGameBestScore = Math.max(
+    0,
+    Math.floor(Number(left.miniGameBestScore) || 0),
+    Math.floor(Number(right.miniGameBestScore) || 0)
+  );
+  const miniGameWon = Boolean(left.miniGameWon || right.miniGameWon || miniGameBestScore >= BEAT_DROP_TARGET_SCORE);
+  const likedCount = Math.max(0, Math.floor(Number(left.likedCount) || 0), Math.floor(Number(right.likedCount) || 0));
+  const giftsOpened = Math.max(0, Math.floor(Number(left.giftsOpened) || 0), Math.floor(Number(right.giftsOpened) || 0));
+  const soundTuned = Boolean(left.soundTuned || right.soundTuned);
+  const usedNewYearTheme = Boolean(left.usedNewYearTheme || right.usedNewYearTheme);
+  const speedChanged = Boolean(left.speedChanged || right.speedChanged);
+
+  const summary = computeNewYearEventProgress({
+    listenedTrackIds: listened,
+    likedCount,
+    giftsOpened,
+    soundTuned,
+    usedNewYearTheme,
+    speedChanged,
+    miniGameBestScore,
+    miniGameWon,
+    legendUnlocked: Boolean(left.legendUnlocked || right.legendUnlocked)
+  });
+
+  const unlockedAtCandidates = [Number(left.legendUnlockedAt) || 0, Number(right.legendUnlockedAt) || 0].filter((n) => n > 0);
+  const legendUnlockedAt = summary.isLegendUnlocked
+    ? (unlockedAtCandidates.length > 0 ? Math.min(...unlockedAtCandidates) : Date.now())
+    : 0;
+
+  const pickTheme = (t: unknown): string => {
+    const clean = String(t || '').trim().toLowerCase();
+    return isThemeAllowedForUser(clean, summary.isLegendUnlocked) ? clean : '';
+  };
+  const rightTheme = pickTheme(right.selectedTheme);
+  const leftTheme = pickTheme(left.selectedTheme);
+  const selectedTheme = rightTheme || leftTheme || (summary.isLegendUnlocked && (right.selectedTheme === 'legend' || left.selectedTheme === 'legend') ? 'legend' : '');
+
+  return {
+    legendUnlocked: summary.isLegendUnlocked,
+    legendUnlockedAt,
+    selectedTheme,
+    listenedTrackIds: listened,
+    likedCount,
+    giftsOpened,
+    soundTuned,
+    usedNewYearTheme,
+    speedChanged,
+    miniGameBestScore,
+    miniGameWon,
+    lastGiftTrackId: String(right.lastGiftTrackId || left.lastGiftTrackId || ''),
+    recentGiftIds: recentGifts
+  };
+}
+
+// Deterministic salted signature for portable uninstall-proof Legend Pass codes & backup files
+function computeLegendVaultMac(coreString: string): string {
+  const saltA = 'DM_LGD_V47_PERMANENT_CROWN_91A7';
+  const saltB = 'DARK_MUSIC_EXCLUSIVE_THEME_SIG_5E3C';
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  const input = `${saltA}|${coreString}|${saltB}`;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ((ch + i * 31) & 0xffff);
+    h2 = Math.imul(h2 ^ (h2 >>> 13), 0x85ebca6b) >>> 0;
+  }
+  for (let r = 0; r < 16; r++) {
+    h1 = Math.imul(h1 ^ (h2 >>> 7) ^ (r * 0x45d9f3b), 0x27d4eb2d) >>> 0;
+    h2 = Math.imul(h2 ^ (h1 >>> 11) ^ (r * 0x165667b1), 0x1b873593) >>> 0;
+  }
+  const part1 = h1.toString(36).toUpperCase().padStart(7, '0').slice(-6);
+  const part2 = h2.toString(36).toUpperCase().padStart(7, '0').slice(-6);
+  return `${part1}${part2}`;
+}
+
+export function generateLegendBackupCode(vault: Partial<PermanentLegendVault>): string {
+  if (!vault || !vault.legendUnlocked) return '';
+  const tsSec = Math.max(1700000000, Math.floor((Number(vault.legendUnlockedAt) || Date.now()) / 1000));
+  const best = Math.max(BEAT_DROP_TARGET_SCORE, Math.min(99999, Math.floor(Number(vault.miniGameBestScore) || BEAT_DROP_TARGET_SCORE)));
+  const tsPart = tsSec.toString(36).toUpperCase().padStart(6, '0').slice(-6);
+  const scorePart = best.toString(36).toUpperCase().padStart(4, '0').slice(-4);
+  const core = `V1-${tsPart}-${scorePart}`;
+  const sig = computeLegendVaultMac(core);
+  return `DM-LEGEND-${tsPart}-${scorePart}-${sig.slice(0, 6)}-${sig.slice(6, 12)}`;
+}
+
+export function verifyLegendBackupCode(rawCode: string): {
+  valid: boolean;
+  unlockedAt?: number;
+  miniGameBestScore?: number;
+} {
+  const normalized = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+  const match = /^DM-LEGEND-([0-9A-Z]{6})-([0-9A-Z]{4})-([0-9A-Z]{6})-([0-9A-Z]{6})$/.exec(normalized);
+  if (!match) return { valid: false };
+  const [, tsPart, scorePart, sigA, sigB] = match;
+  const core = `V1-${tsPart}-${scorePart}`;
+  const expected = computeLegendVaultMac(core);
+  if (`${sigA}${sigB}` !== expected) return { valid: false };
+  const tsSec = parseInt(tsPart, 36);
+  const best = parseInt(scorePart, 36);
+  if (!Number.isFinite(tsSec) || tsSec < 1700000000 || !Number.isFinite(best) || best < BEAT_DROP_TARGET_SCORE) {
+    return { valid: false };
+  }
+  return {
+    valid: true,
+    unlockedAt: tsSec * 1000,
+    miniGameBestScore: best
+  };
+}
+
+export interface SignedLegendBackupFile {
+  format: 'dark-music-legend-backup-v1';
+  app: 'Dark Music';
+  savedAt: number;
+  selectedTheme: string;
+  legendCode: string;
+  legendProfile: PermanentLegendVault;
+  signature: string;
+}
+
+export function buildSignedLegendBackupPayload(
+  vault: Partial<PermanentLegendVault>,
+  selectedTheme: string = 'legend'
+): SignedLegendBackupFile | null {
+  const merged = mergePermanentLegendVault(vault, {});
+  if (!merged.legendUnlocked) return null;
+  const legendCode = generateLegendBackupCode(merged);
+  const cleanTheme = isThemeAllowedForUser(selectedTheme, true) ? selectedTheme : 'legend';
+  const savedAt = Date.now();
+  const payloadCore = `${legendCode}|${cleanTheme}|${merged.legendUnlockedAt}|${merged.miniGameBestScore}`;
+  return {
+    format: 'dark-music-legend-backup-v1',
+    app: 'Dark Music',
+    savedAt,
+    selectedTheme: cleanTheme,
+    legendCode,
+    legendProfile: { ...merged, selectedTheme: cleanTheme },
+    signature: computeLegendVaultMac(payloadCore)
+  };
+}
+
+export function verifySignedLegendBackupPayload(raw: unknown): {
+  valid: boolean;
+  vault?: PermanentLegendVault;
+  selectedTheme?: string;
+} {
+  if (!raw || typeof raw !== 'object') return { valid: false };
+  const obj = raw as Record<string, unknown>;
+  const code = typeof obj.legendCode === 'string' ? obj.legendCode : '';
+  const codeCheck = verifyLegendBackupCode(code);
+  if (!codeCheck.valid) return { valid: false };
+
+  const profileObj = (obj.legendProfile && typeof obj.legendProfile === 'object')
+    ? (obj.legendProfile as Partial<PermanentLegendVault>)
+    : {};
+  const cleanTheme = typeof obj.selectedTheme === 'string' && isThemeAllowedForUser(obj.selectedTheme, true)
+    ? obj.selectedTheme
+    : 'legend';
+
+  if (typeof obj.signature === 'string' && obj.signature.length > 0) {
+    const unlockedAt = Number(profileObj.legendUnlockedAt) || codeCheck.unlockedAt || 0;
+    const best = Math.max(BEAT_DROP_TARGET_SCORE, Math.floor(Number(profileObj.miniGameBestScore) || codeCheck.miniGameBestScore || BEAT_DROP_TARGET_SCORE));
+    const expectedSig = computeLegendVaultMac(`${code.trim().toUpperCase()}|${cleanTheme}|${unlockedAt}|${best}`);
+    if (obj.signature.trim().toUpperCase() !== expectedSig) {
+      return { valid: false };
+    }
+  }
+
+  const restored = mergePermanentLegendVault(profileObj, {
+    legendUnlocked: true,
+    legendUnlockedAt: codeCheck.unlockedAt,
+    miniGameBestScore: codeCheck.miniGameBestScore,
+    miniGameWon: true,
+    soundTuned: true,
+    usedNewYearTheme: true,
+    speedChanged: true,
+    giftsOpened: Math.max(1, Number(profileObj.giftsOpened) || 1),
+    likedCount: Math.max(1, Number(profileObj.likedCount) || 1),
+    listenedTrackIds: Array.isArray(profileObj.listenedTrackIds) && profileObj.listenedTrackIds.length >= 3
+      ? profileObj.listenedTrackIds
+      : ['legend_restored_1', 'legend_restored_2', 'legend_restored_3'],
+    selectedTheme: cleanTheme
+  });
+  return { valid: true, vault: restored, selectedTheme: cleanTheme };
+}
+
+export interface BeatDropHitResult {
+  grade: 'perfect' | 'good' | 'miss';
+  pointsAwarded: number;
+  nextCombo: number;
+  multiplier: number;
+}
+
+export function evaluateBeatDropHit(params: {
+  distancePx: number;
+  isGolden: boolean;
+  currentCombo: number;
+}): BeatDropHitResult {
+  const dist = Math.abs(Number(params.distancePx));
+  const combo = Math.max(0, Math.floor(Number(params.currentCombo) || 0));
+  if (!Number.isFinite(dist) || dist > 56) {
+    return { grade: 'miss', pointsAwarded: 0, nextCombo: 0, multiplier: 1 };
+  }
+  const nextCombo = combo + 1;
+  const multiplier = Math.min(4, 1 + Math.floor(nextCombo / 5));
+  if (dist <= 26) {
+    const base = params.isGolden ? 55 : 30;
+    return { grade: 'perfect', pointsAwarded: base * multiplier, nextCombo, multiplier };
+  }
+  const base = params.isGolden ? 35 : 15;
+  return { grade: 'good', pointsAwarded: base * multiplier, nextCombo, multiplier };
 }
 
 export function pickSurpriseEventTrack<T extends { id: string }>(

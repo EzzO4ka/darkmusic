@@ -1,6 +1,6 @@
 {
   "name": "dark-music",
-  "version": "4.7.0",
+  "version": "4.8.0",
   "private": true,
   "description": "Dark Music - Music App",
   "main": "electron/main.cjs",
@@ -40,6 +40,7 @@
       "index.html",
       "catalog.json",
       "logo.png",
+      "icons/**/*",
       "sw.js",
       "src/**/*",
       "public/**/*",

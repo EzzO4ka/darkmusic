@@ -1,5 +1,36 @@
-const { app, BrowserWindow, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, shell, nativeTheme, ipcMain, nativeImage } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+
+const ALLOWED_ICON_IDS = new Set(['dark', 'ps5', 'gta6', 'mono', 'newyear', 'light', 'legend']);
+
+function resolveSafeIconPath(iconId) {
+  const safeId = ALLOWED_ICON_IDS.has(String(iconId || '').toLowerCase()) ? String(iconId).toLowerCase() : 'dark';
+  const themedPath = path.join(__dirname, '..', 'icons', `icon-${safeId}.png`);
+  if (fs.existsSync(themedPath)) return themedPath;
+  const icoPath = path.join(__dirname, '..', 'build', 'icon.ico');
+  if (fs.existsSync(icoPath)) return icoPath;
+  return path.join(__dirname, '..', 'logo.png');
+}
+
+function applyDesktopWindowIcon(iconId) {
+  try {
+    const iconPath = resolveSafeIconPath(iconId);
+    if (!fs.existsSync(iconPath)) return false;
+    const img = nativeImage.createFromPath(iconPath);
+    if (img.isEmpty()) return false;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.setIcon(img);
+    }
+    if (process.platform === 'darwin' && app.dock && typeof app.dock.setIcon === 'function') {
+      app.dock.setIcon(img);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // Keep background audio, timers, and track transitions running smoothly
 // when the desktop window is minimized or covered by other apps.
@@ -107,6 +138,23 @@ function createWindow() {
   const initialDeepLink = pendingDeepLinkUrl || extractDeepLinkFromArgv(process.argv);
   const initialQuery = parseDeepLinkQuery(initialDeepLink);
 
+  let initialIconId = 'dark';
+  try {
+    for (const fp of getLegendProfileFilePaths()) {
+      const saved = readJsonFileSafe(fp);
+      if (saved) {
+        const lp = saved.legendProfile && typeof saved.legendProfile === 'object' ? saved.legendProfile : saved;
+        const cand = saved.selectedIcon || lp.selectedIcon || saved.selectedTheme || lp.selectedTheme || '';
+        if (cand && cand !== 'auto' && ALLOWED_ICON_IDS.has(String(cand).toLowerCase())) {
+          if (String(cand).toLowerCase() !== 'legend' || Boolean(lp.legendUnlocked)) {
+            initialIconId = String(cand).toLowerCase();
+            break;
+          }
+        }
+      }
+    }
+  } catch {}
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -116,12 +164,13 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     title: 'Dark Music - Music App',
-    icon: path.join(__dirname, '..', 'build', 'icon.ico'),
+    icon: resolveSafeIconPath(initialIconId),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
-      backgroundThrottling: false
+      backgroundThrottling: false,
+      preload: path.join(__dirname, 'preload.cjs')
     }
   });
 
@@ -158,6 +207,184 @@ function createWindow() {
     query: initialQuery
   });
 }
+
+function getLegendProfileFilePaths() {
+  const paths = [];
+  try {
+    paths.push(path.join(app.getPath('userData'), 'dark-music-legend-profile.json'));
+  } catch {}
+  try {
+    const homeDir = os.homedir();
+    if (homeDir) {
+      // Stored in user home (~/.darkmusic/) so uninstalling the app (even with AppData cleanup)
+      // NEVER deletes the earned Legend badge, progress, or exclusive Legend theme.
+      paths.push(path.join(homeDir, '.darkmusic', 'legend-vault.json'));
+    }
+  } catch {}
+  return paths;
+}
+
+function readJsonFileSafe(filePath) {
+  try {
+    if (!filePath || !fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonFileAtomicSafe(filePath, payload) {
+  try {
+    const dir = path.dirname(filePath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const serialized = JSON.stringify(payload, null, 2);
+    if (serialized.length > 262144) return false;
+    const tmpPath = filePath + '.tmp';
+    fs.writeFileSync(tmpPath, serialized, 'utf8');
+    fs.renameSync(tmpPath, filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function mergeDesktopLegendProfiles(a, b) {
+  const wrapA = a && typeof a === 'object' ? a : {};
+  const wrapB = b && typeof b === 'object' ? b : {};
+  const lpA = wrapA.legendProfile && typeof wrapA.legendProfile === 'object' ? wrapA.legendProfile : wrapA;
+  const lpB = wrapB.legendProfile && typeof wrapB.legendProfile === 'object' ? wrapB.legendProfile : wrapB;
+
+  const listened = Array.from(new Set([
+    ...(Array.isArray(lpA.listenedTrackIds) ? lpA.listenedTrackIds : []),
+    ...(Array.isArray(lpB.listenedTrackIds) ? lpB.listenedTrackIds : [])
+  ].filter((x) => typeof x === 'string' && x.trim().length > 0))).slice(0, 120);
+
+  const recentGifts = Array.from(new Set([
+    ...(Array.isArray(lpA.recentGiftIds) ? lpA.recentGiftIds : []),
+    ...(Array.isArray(lpB.recentGiftIds) ? lpB.recentGiftIds : [])
+  ].filter((x) => typeof x === 'string' && x.trim().length > 0))).slice(-8);
+
+  const miniGameBestScore = Math.max(
+    0,
+    Math.floor(Number(lpA.miniGameBestScore) || 0),
+    Math.floor(Number(lpB.miniGameBestScore) || 0)
+  );
+  const miniGameWon = Boolean(lpA.miniGameWon || lpB.miniGameWon || miniGameBestScore >= 250);
+  const legendUnlocked = Boolean(lpA.legendUnlocked || lpB.legendUnlocked);
+  const tsCandidates = [Number(lpA.legendUnlockedAt) || 0, Number(lpB.legendUnlockedAt) || 0].filter((n) => n > 0);
+  const legendUnlockedAt = legendUnlocked
+    ? (tsCandidates.length > 0 ? Math.min(...tsCandidates) : Date.now())
+    : 0;
+
+  const selectedTheme =
+    (typeof wrapB.selectedTheme === 'string' && wrapB.selectedTheme) ||
+    (typeof lpB.selectedTheme === 'string' && lpB.selectedTheme) ||
+    (typeof wrapA.selectedTheme === 'string' && wrapA.selectedTheme) ||
+    (typeof lpA.selectedTheme === 'string' && lpA.selectedTheme) ||
+    '';
+
+  const selectedIcon =
+    (typeof wrapB.selectedIcon === 'string' && wrapB.selectedIcon) ||
+    (typeof lpB.selectedIcon === 'string' && lpB.selectedIcon) ||
+    (typeof wrapA.selectedIcon === 'string' && wrapA.selectedIcon) ||
+    (typeof lpA.selectedIcon === 'string' && lpA.selectedIcon) ||
+    '';
+
+  const mergedProfile = {
+    listenedTrackIds: listened,
+    likedCount: Math.max(0, Math.floor(Number(lpA.likedCount) || 0), Math.floor(Number(lpB.likedCount) || 0)),
+    giftsOpened: Math.max(0, Math.floor(Number(lpA.giftsOpened) || 0), Math.floor(Number(lpB.giftsOpened) || 0)),
+    soundTuned: Boolean(lpA.soundTuned || lpB.soundTuned),
+    usedNewYearTheme: Boolean(lpA.usedNewYearTheme || lpB.usedNewYearTheme),
+    speedChanged: Boolean(lpA.speedChanged || lpB.speedChanged),
+    miniGameBestScore,
+    miniGameWon,
+    legendUnlocked,
+    legendUnlockedAt,
+    selectedTheme,
+    selectedIcon,
+    lastGiftTrackId: String(lpB.lastGiftTrackId || lpA.lastGiftTrackId || ''),
+    recentGiftIds: recentGifts
+  };
+
+  return {
+    version: 2,
+    selectedTheme,
+    selectedIcon,
+    legendCode: String(wrapB.legendCode || wrapA.legendCode || ''),
+    signature: String(wrapB.signature || wrapA.signature || ''),
+    legendProfile: mergedProfile,
+    updatedAt: Math.max(Number(wrapA.updatedAt) || 0, Number(wrapB.updatedAt) || 0, Date.now())
+  };
+}
+
+ipcMain.handle('darkmusic:read-profile', async () => {
+  try {
+    const filePaths = getLegendProfileFilePaths();
+    let merged = null;
+    let foundCount = 0;
+    for (const fp of filePaths) {
+      const data = readJsonFileSafe(fp);
+      if (data) {
+        foundCount++;
+        merged = merged ? mergeDesktopLegendProfiles(merged, data) : mergeDesktopLegendProfiles(null, data);
+      }
+    }
+    // Auto-heal missing location (e.g. after app uninstall & fresh reinstall)
+    if (merged && foundCount < filePaths.length) {
+      for (const fp of filePaths) {
+        writeJsonFileAtomicSafe(fp, merged);
+      }
+    }
+    return merged;
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle('darkmusic:write-profile', async (_event, payload) => {
+  try {
+    if (!payload || typeof payload !== 'object') return false;
+    const filePaths = getLegendProfileFilePaths();
+    let existing = null;
+    for (const fp of filePaths) {
+      const data = readJsonFileSafe(fp);
+      if (data) {
+        existing = existing ? mergeDesktopLegendProfiles(existing, data) : data;
+      }
+    }
+    const finalPayload = existing ? mergeDesktopLegendProfiles(existing, payload) : mergeDesktopLegendProfiles(null, payload);
+    let okAny = false;
+    for (const fp of filePaths) {
+      if (writeJsonFileAtomicSafe(fp, finalPayload)) {
+        okAny = true;
+      }
+    }
+    return okAny;
+  } catch {
+    return false;
+  }
+});
+
+ipcMain.handle('darkmusic:set-app-icon', async (_event, iconId) => {
+  try {
+    const safeId = ALLOWED_ICON_IDS.has(String(iconId || '').toLowerCase()) ? String(iconId).toLowerCase() : 'dark';
+    const applied = applyDesktopWindowIcon(safeId);
+    const filePaths = getLegendProfileFilePaths();
+    for (const fp of filePaths) {
+      const existing = readJsonFileSafe(fp);
+      const merged = existing ? mergeDesktopLegendProfiles(existing, { selectedIcon: safeId }) : mergeDesktopLegendProfiles(null, { selectedIcon: safeId });
+      writeJsonFileAtomicSafe(fp, merged);
+    }
+    return applied;
+  } catch {
+    return false;
+  }
+});
 
 app.whenReady().then(() => {
   createWindow();
