@@ -226,6 +226,16 @@
   ],
   "customAlbums": [
     {
+      "id": "alb_1798580506640",
+      "title": "Дисковод",
+      "artistId": "mc_ezdit",
+      "type": "СИНГЛ",
+      "year": 2026,
+      "coverFile": "covers/alb__________1798580505517.jpg",
+      "gradient": "from-emerald-600 via-teal-900 to-zinc-950",
+      "isExplicit": true
+    },
+    {
       "id": "alb_1795088364552",
       "title": "Христианская душа",
       "artistId": "mc_ms_evvlampiya",
@@ -332,6 +342,19 @@
     }
   ],
   "customTracks": [
+    {
+      "id": "trk_1798580526240",
+      "title": "Дисковод",
+      "artistId": "mc_ezdit",
+      "albumId": "alb_1798580506640",
+      "filePath": "tracks/mc_ezdit/Дисковод.MP3",
+      "coverFile": "covers/Безымянный.jpg",
+      "duration": "2:11",
+      "year": 2026,
+      "isNew": true,
+      "isExplicit": true,
+      "createdAt": 1798580526240
+    },
     {
       "id": "trk_1795132716658",
       "title": "Наш самолёт",
@@ -844,5 +867,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1797889662783
+  "updatedAt": 1798580526241
 }
