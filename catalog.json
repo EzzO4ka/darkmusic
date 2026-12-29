@@ -348,7 +348,7 @@
       "artistId": "mc_ezdit",
       "albumId": "alb_1798580506640",
       "filePath": "tracks/mc_ezdit/Дисковод.MP3",
-      "coverFile": "covers/Безымянный.jpg",
+      "coverFile": "covers/дисководик.jpg",
       "duration": "2:11",
       "year": 2026,
       "isNew": true,
@@ -868,5 +868,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798580623062
+  "updatedAt": 1798580823638
 }
