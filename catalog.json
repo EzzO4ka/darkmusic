@@ -817,12 +817,13 @@
     "MCTEST"
   ],
   "systemPushBroadcast": {
-    "id": "",
-    "title": "🎵 Новый релиз!",
-    "message": "МС ЕВЛАМПИЯ – Христианская душа",
+    "id": "push_1798580623062",
+    "title": "🎵 Dark Music — Новый релиз от МС ЕЗДИТЬ!",
+    "message": "Слушайте новый трек \"Дисковод\" резидентов лейбла в высоком качестве!",
     "imageFile": "logo.png",
-    "active": false,
-    "createdAt": 1797643455838
+    "active": true,
+    "createdAt": 1798580623062,
+    "updatedAt": 1798580623062
   },
   "tempBroadcast": {
     "id": "",
@@ -867,5 +868,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798580526241
+  "updatedAt": 1798580623062
 }
