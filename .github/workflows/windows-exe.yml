@@ -13,6 +13,7 @@ on:
       - 'tracks/**'
       - 'src/**'
       - 'public/**'
+      - 'icons/**'
       - 'electron/**'
       - 'package.json'
       - '.github/workflows/windows-exe.yml'
@@ -38,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          node -e "const fs=require('fs'); const pngToIco=require('png-to-ico'); pngToIco('logo.png').then(buf=>fs.writeFileSync('build/icon.ico',buf)).catch(err=>{console.error(err);process.exit(1)})"
+          node -e "const fs=require('fs'); const pngToIco=require('png-to-ico'); const src=fs.existsSync('icons/icon-dark.png')?'icons/icon-dark.png':'logo.png'; pngToIco(src).then(buf=>fs.writeFileSync('build/icon.ico',buf)).catch(err=>{console.error(err);process.exit(1)})"
       - name: Build Windows installer
         run: npm run dist:win
       - name: Upload Windows installer

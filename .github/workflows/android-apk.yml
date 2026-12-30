@@ -38,15 +38,58 @@ jobs:
           mkdir -p android-project/app/src/main/java/com/darkmusic/app
           mkdir -p android-project/app/src/main/res/drawable
           mkdir -p android-project/app/src/main/res/values
+          mkdir -p android-project/app/src/main/res/xml
           mkdir -p android-project/app/src/main/assets
 
           # Копируем index.html и локальные ресурсы в assets APK
           cp index.html android-project/app/src/main/assets/index.html
           [ -f catalog.json ] && cp catalog.json android-project/app/src/main/assets/catalog.json || true
           [ -f logo.png ] && cp logo.png android-project/app/src/main/assets/logo.png || true
+          mkdir -p android-project/app/src/main/assets/icons
           [ -d public ] && cp -r public android-project/app/src/main/assets/public || true
+          [ -d icons ] && cp -r icons/* android-project/app/src/main/assets/icons/ || true
           [ -f logo.png ] && cp logo.png android-project/app/src/main/res/drawable/app_logo.png || true
           [ -f avatars/logo.png ] && cp avatars/logo.png android-project/app/src/main/res/drawable/app_logo.png || true
+          mkdir -p android-project/app/src/main/res/drawable-nodpi
+          mkdir -p android-project/app/src/main/res/mipmap-xxxhdpi
+          mkdir -p android-project/app/src/main/res/mipmap-anydpi-v26
+          for theme_id in dark ps5 gta6 mono newyear light legend; do
+            if [ -f "icons/icon-${theme_id}.png" ]; then
+              cp "icons/icon-${theme_id}.png" "android-project/app/src/main/res/drawable/ic_launcher_${theme_id}.png"
+              cp "icons/icon-${theme_id}.png" "android-project/app/src/main/res/drawable-nodpi/ic_launcher_${theme_id}_fg.png"
+              cp "icons/icon-${theme_id}.png" "android-project/app/src/main/res/mipmap-xxxhdpi/ic_launcher_${theme_id}.png"
+            elif [ -f android-project/app/src/main/res/drawable/app_logo.png ]; then
+              cp android-project/app/src/main/res/drawable/app_logo.png "android-project/app/src/main/res/drawable/ic_launcher_${theme_id}.png"
+              cp android-project/app/src/main/res/drawable/app_logo.png "android-project/app/src/main/res/drawable-nodpi/ic_launcher_${theme_id}_fg.png"
+              cp android-project/app/src/main/res/drawable/app_logo.png "android-project/app/src/main/res/mipmap-xxxhdpi/ic_launcher_${theme_id}.png"
+            fi
+          done
+          if [ -f android-project/app/src/main/res/drawable/ic_launcher_dark.png ]; then
+            cp android-project/app/src/main/res/drawable/ic_launcher_dark.png android-project/app/src/main/res/drawable/app_logo.png
+          fi
+          cat << 'COLORSEOF' > android-project/app/src/main/res/values/ic_launcher_colors.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_bg_dark">#090710</color>
+              <color name="ic_bg_ps5">#1a0b2e</color>
+              <color name="ic_bg_gta6">#1f0a3c</color>
+              <color name="ic_bg_mono">#000000</color>
+              <color name="ic_bg_newyear">#06252b</color>
+              <color name="ic_bg_light">#f5f3ff</color>
+              <color name="ic_bg_legend">#140c03</color>
+          </resources>
+          COLORSEOF
+          for theme_id in dark ps5 gta6 mono newyear light legend; do
+            cat << ADAPTIVE_EOF > "android-project/app/src/main/res/mipmap-anydpi-v26/ic_launcher_${theme_id}.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_bg_${theme_id}" />
+              <foreground>
+                  <inset android:drawable="@drawable/ic_launcher_${theme_id}_fg" android:inset="16%" />
+              </foreground>
+          </adaptive-icon>
+          ADAPTIVE_EOF
+          done
 
           cat << 'EOF' > android-project/settings.gradle
           rootProject.name = "DarkMusic"
@@ -87,8 +130,8 @@ jobs:
                   applicationId "com.darkmusic.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 45
-                  versionName "4.5"
+                  versionCode 48
+                  versionName "4.8"
               }
 
               buildTypes {
@@ -115,6 +158,25 @@ jobs:
           </resources>
           EOF
 
+          cat << 'EOF' > android-project/app/src/main/res/xml/backup_rules.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <full-backup-content>
+              <include domain="sharedpref" path="DarkMusicLegendVaultPrefs.xml" />
+          </full-backup-content>
+          EOF
+
+          cat << 'EOF' > android-project/app/src/main/res/xml/data_extraction_rules.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <data-extraction-rules>
+              <cloud-backup>
+                  <include domain="sharedpref" path="DarkMusicLegendVaultPrefs.xml" />
+              </cloud-backup>
+              <device-transfer>
+                  <include domain="sharedpref" path="DarkMusicLegendVaultPrefs.xml" />
+              </device-transfer>
+          </data-extraction-rules>
+          EOF
+
           cat << 'EOF' > android-project/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -123,6 +185,7 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.VIBRATE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -130,8 +193,11 @@ jobs:
 
               <application
                   android:allowBackup="true"
+                  android:fullBackupContent="@xml/backup_rules"
+                  android:dataExtractionRules="@xml/data_extraction_rules"
                   android:label="Dark Music"
-                  android:icon="@android:drawable/ic_lock_silent_mode_off"
+                  android:icon="@mipmap/ic_launcher_dark"
+                  android:roundIcon="@mipmap/ic_launcher_dark"
                   android:usesCleartextTraffic="true"
                   android:hardwareAccelerated="true"
                   android:theme="@style/AppTheme">
@@ -141,10 +207,6 @@ jobs:
                       android:exported="true"
                       android:launchMode="singleTop"
                       android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
                       <intent-filter>
                           <action android:name="android.intent.action.VIEW" />
                           <category android:name="android.intent.category.DEFAULT" />
@@ -158,6 +220,104 @@ jobs:
                           <data android:scheme="https" android:host="ezzo4ka.github.io" android:pathPrefix="/darkmusic" />
                       </intent-filter>
                   </activity>
+
+                  <activity-alias
+                      android:name=".MainActivityIconDark"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="true"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_dark"
+                      android:roundIcon="@mipmap/ic_launcher_dark">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
+
+                  <activity-alias
+                      android:name=".MainActivityIconPs5"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="false"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_ps5"
+                      android:roundIcon="@mipmap/ic_launcher_ps5">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
+
+                  <activity-alias
+                      android:name=".MainActivityIconGta6"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="false"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_gta6"
+                      android:roundIcon="@mipmap/ic_launcher_gta6">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
+
+                  <activity-alias
+                      android:name=".MainActivityIconMono"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="false"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_mono"
+                      android:roundIcon="@mipmap/ic_launcher_mono">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
+
+                  <activity-alias
+                      android:name=".MainActivityIconNewyear"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="false"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_newyear"
+                      android:roundIcon="@mipmap/ic_launcher_newyear">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
+
+                  <activity-alias
+                      android:name=".MainActivityIconLight"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="false"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_light"
+                      android:roundIcon="@mipmap/ic_launcher_light">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
+
+                  <activity-alias
+                      android:name=".MainActivityIconLegend"
+                      android:targetActivity=".MainActivity"
+                      android:enabled="false"
+                      android:exported="true"
+                      android:label="Dark Music"
+                      android:icon="@mipmap/ic_launcher_legend"
+                      android:roundIcon="@mipmap/ic_launcher_legend">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity-alias>
 
                   <service
                       android:name=".MediaPlaybackService"
@@ -596,6 +756,7 @@ jobs:
               @Override
               public void onTaskRemoved(Intent rootIntent) {
                   super.onTaskRemoved(rootIntent);
+                  MainActivity.applyPendingAppIconIfNeeded(getApplicationContext());
                   scheduleWatchdogAlarm();
                   try {
                       Intent restartIntent = new Intent(getApplicationContext(), MediaPlaybackService.class);
@@ -779,20 +940,34 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.app.ActivityManager;
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
           import android.app.PendingIntent;
+          import android.content.ComponentName;
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
           import android.content.Context;
           import android.content.Intent;
           import android.content.SharedPreferences;
           import android.content.pm.PackageManager;
           import android.content.res.Configuration;
+          import android.database.Cursor;
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
+          import android.media.AudioAttributes;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
+          import android.os.Environment;
+          import android.os.VibrationAttributes;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.os.VibratorManager;
+          import android.provider.DocumentsContract;
+          import android.provider.MediaStore;
+          import android.view.HapticFeedbackConstants;
           import android.view.View;
           import android.webkit.DownloadListener;
           import android.webkit.JavascriptInterface;
@@ -802,14 +977,207 @@ jobs:
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
 
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
           import java.io.InputStream;
+          import java.io.OutputStream;
           import java.net.HttpURLConnection;
           import java.net.URL;
+          import java.nio.charset.StandardCharsets;
 
           public class MainActivity extends Activity {
               private static WebView staticWebView;
+              private static MainActivity staticActivity;
               public static volatile boolean isActivityInForeground = false;
               public static final String PUSH_CHANNEL_ID = "dark_music_push_channel";
+              private static final int REQUEST_PICK_LEGEND_BACKUP = 4709;
+              private static final String LEGEND_PREFS_NAME = "DarkMusicLegendVaultPrefs";
+              private static final String LEGEND_PREF_KEY = "legend_vault_json_v1";
+              private static final String LEGEND_BACKUP_FILENAME = "dark-music-legend.json";
+              private static final String ICON_PREFS_NAME = "DarkMusicLauncherIconPrefs";
+              private static final String ICON_ACTIVE_KEY = "active_icon_id";
+              private static final String ICON_PENDING_KEY = "pending_icon_id";
+              private static final String[] SUPPORTED_ICON_IDS = new String[]{"dark", "ps5", "gta6", "mono", "newyear", "light", "legend"};
+
+              private static String normalizeIconId(String raw) {
+                  if (raw == null) return "dark";
+                  String clean = raw.trim().toLowerCase();
+                  for (String id : SUPPORTED_ICON_IDS) {
+                      if (id.equals(clean)) return id;
+                  }
+                  return "dark";
+              }
+
+              private static String aliasClassForIconId(String iconId) {
+                  switch (normalizeIconId(iconId)) {
+                      case "ps5": return "com.darkmusic.app.MainActivityIconPs5";
+                      case "gta6": return "com.darkmusic.app.MainActivityIconGta6";
+                      case "mono": return "com.darkmusic.app.MainActivityIconMono";
+                      case "newyear": return "com.darkmusic.app.MainActivityIconNewyear";
+                      case "light": return "com.darkmusic.app.MainActivityIconLight";
+                      case "legend": return "com.darkmusic.app.MainActivityIconLegend";
+                      default: return "com.darkmusic.app.MainActivityIconDark";
+                  }
+              }
+
+              private static int drawableResForIconId(Context ctx, String iconId) {
+                  String clean = normalizeIconId(iconId);
+                  try {
+                      int resId = ctx.getResources().getIdentifier("ic_launcher_" + clean, "drawable", ctx.getPackageName());
+                      if (resId != 0) return resId;
+                  } catch (Exception ignored) {}
+                  return ctx.getResources().getIdentifier("app_logo", "drawable", ctx.getPackageName());
+              }
+
+              private static void updateTaskDescriptionIcon(final String iconId) {
+                  if (staticActivity == null) return;
+                  staticActivity.runOnUiThread(() -> {
+                      try {
+                          int resId = drawableResForIconId(staticActivity, iconId);
+                          if (resId == 0) return;
+                          Bitmap bmp = BitmapFactory.decodeResource(staticActivity.getResources(), resId);
+                          if (bmp == null) return;
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                              staticActivity.setTaskDescription(new ActivityManager.TaskDescription("Dark Music", bmp));
+                          }
+                      } catch (Exception ignored) {}
+                  });
+              }
+
+              private static String detectCurrentlyEnabledIconId(Context ctx) {
+                  try {
+                      PackageManager pm = ctx.getPackageManager();
+                      String pkg = ctx.getPackageName();
+                      for (String id : SUPPORTED_ICON_IDS) {
+                          int state = pm.getComponentEnabledSetting(new ComponentName(pkg, aliasClassForIconId(id)));
+                          if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                              return id;
+                          }
+                      }
+                  } catch (Exception ignored) {}
+                  return "dark";
+              }
+
+              public static synchronized void applyPendingAppIconIfNeeded(Context ctx) {
+                  if (ctx == null) return;
+                  try {
+                      SharedPreferences prefs = ctx.getSharedPreferences(ICON_PREFS_NAME, Context.MODE_PRIVATE);
+                      String pending = prefs.getString(ICON_PENDING_KEY, "");
+                      if (pending == null || pending.isEmpty()) return;
+                      String targetId = normalizeIconId(pending);
+                      PackageManager pm = ctx.getPackageManager();
+                      String pkg = ctx.getPackageName();
+                      String targetCls = aliasClassForIconId(targetId);
+
+                      boolean needsChange = false;
+                      for (String id : SUPPORTED_ICON_IDS) {
+                          String cls = aliasClassForIconId(id);
+                          int state = pm.getComponentEnabledSetting(new ComponentName(pkg, cls));
+                          if (cls.equals(targetCls)) {
+                              if (state != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) needsChange = true;
+                          } else {
+                              if (state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) needsChange = true;
+                          }
+                      }
+                      if (!needsChange) {
+                          prefs.edit().putString(ICON_ACTIVE_KEY, targetId).remove(ICON_PENDING_KEY).commit();
+                          return;
+                      }
+
+                      // First enable the target alias so the launcher always keeps a valid entry point
+                      pm.setComponentEnabledSetting(
+                              new ComponentName(pkg, targetCls),
+                              PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                              PackageManager.DONT_KILL_APP
+                      );
+                      for (String id : SUPPORTED_ICON_IDS) {
+                          String cls = aliasClassForIconId(id);
+                          if (!cls.equals(targetCls)) {
+                              pm.setComponentEnabledSetting(
+                                      new ComponentName(pkg, cls),
+                                      PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                      PackageManager.DONT_KILL_APP
+                              );
+                          }
+                      }
+                      prefs.edit().putString(ICON_ACTIVE_KEY, targetId).remove(ICON_PENDING_KEY).commit();
+                  } catch (Exception ignored) {}
+              }
+
+              private static Vibrator getModernVibrator(Context ctx) {
+                  Context prefCtx = (staticActivity != null) ? staticActivity : ctx;
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                          VibratorManager vm = (VibratorManager) prefCtx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                          if (vm != null) {
+                              Vibrator defVib = vm.getDefaultVibrator();
+                              if (defVib != null && defVib.hasVibrator()) return defVib;
+                          }
+                      }
+                      Vibrator legacy = (Vibrator) prefCtx.getSystemService(Context.VIBRATOR_SERVICE);
+                      if (legacy != null && legacy.hasVibrator()) return legacy;
+                  } catch (Exception ignored) {}
+                  try {
+                      return (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+                  } catch (Exception ignored) {
+                      return null;
+                  }
+              }
+
+              private static boolean performViewHapticFallback() {
+                  try {
+                      final View target = (staticActivity != null && staticActivity.getWindow() != null)
+                              ? staticActivity.getWindow().getDecorView()
+                              : staticWebView;
+                      if (target != null) {
+                          target.post(() -> {
+                              try {
+                                  target.setHapticFeedbackEnabled(true);
+                                  int flags = HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING | HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING;
+                                  boolean ok = target.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, flags);
+                                  if (!ok) {
+                                      target.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY, flags);
+                                  }
+                              } catch (Exception ignored) {}
+                          });
+                          return true;
+                      }
+                  } catch (Exception ignored) {}
+                  return false;
+              }
+
+              private static String playNativeVibrationEffect(Context ctx, VibrationEffect effect, long fallbackMs) {
+                  try {
+                      Vibrator vib = getModernVibrator(ctx);
+                      if (vib != null && vib.hasVibrator()) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                              // USAGE_MEDIA avoids being silently muted when system "Touch feedback" is disabled
+                              VibrationAttributes attrs = new VibrationAttributes.Builder()
+                                      .setUsage(VibrationAttributes.USAGE_MEDIA)
+                                      .build();
+                              vib.vibrate(effect, attrs);
+                              return "vib";
+                          } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              AudioAttributes audioAttrs = new AudioAttributes.Builder()
+                                      .setUsage(AudioAttributes.USAGE_GAME)
+                                      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                      .build();
+                              vib.vibrate(effect, audioAttrs);
+                              return "vib";
+                          } else {
+                              vib.vibrate(fallbackMs);
+                              return "vib";
+                          }
+                      }
+                  } catch (Exception e) {
+                      if (performViewHapticFallback()) return "view";
+                      return "err:" + e.getClass().getSimpleName();
+                  }
+                  if (performViewHapticFallback()) return "view";
+                  return "no_vib";
+              }
 
               public static class BackgroundAudioWebView extends WebView {
                   public BackgroundAudioWebView(Context context) {
@@ -819,6 +1187,11 @@ jobs:
                   @Override
                   protected void onWindowVisibilityChanged(int visibility) {
                       super.onWindowVisibilityChanged(View.VISIBLE);
+                  }
+
+                  @Override
+                  public void dispatchWindowVisibilityChanged(int visibility) {
+                      super.dispatchWindowVisibilityChanged(View.VISIBLE);
                   }
               }
 
@@ -842,6 +1215,9 @@ jobs:
               protected void onResume() {
                   super.onResume();
                   isActivityInForeground = true;
+                  if (staticWebView != null) {
+                      try { staticWebView.resumeTimers(); } catch (Exception ignored) {}
+                  }
                   syncSystemNightModeToWebView();
               }
 
@@ -849,11 +1225,21 @@ jobs:
               protected void onPause() {
                   isActivityInForeground = false;
                   super.onPause();
+                  if (staticWebView != null) {
+                      try { staticWebView.resumeTimers(); } catch (Exception ignored) {}
+                  }
+              }
+
+              @Override
+              protected void onStop() {
+                  super.onStop();
+                  applyPendingAppIconIfNeeded(getApplicationContext());
               }
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  staticActivity = this;
                   isActivityInForeground = true;
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -887,7 +1273,19 @@ jobs:
 
                   BackgroundAudioWebView webView = new BackgroundAudioWebView(this);
                   staticWebView = webView;
+                  webView.setHapticFeedbackEnabled(true);
+                  try {
+                      getWindow().getDecorView().setHapticFeedbackEnabled(true);
+                  } catch (Exception ignored) {}
                   setContentView(webView);
+                  try {
+                      SharedPreferences iconPrefs = getSharedPreferences(ICON_PREFS_NAME, Context.MODE_PRIVATE);
+                      String currentIcon = iconPrefs.getString(ICON_PENDING_KEY, "");
+                      if (currentIcon == null || currentIcon.isEmpty()) {
+                          currentIcon = detectCurrentlyEnabledIconId(this);
+                      }
+                      updateTaskDescriptionIcon(currentIcon);
+                  } catch (Exception ignored) {}
 
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
@@ -935,16 +1333,49 @@ jobs:
                       }
                   });
 
-                  String initialUrl = "file:///android_asset/index.html?v=4.5";
+                  String initialUrl = "file:///android_asset/index.html?v=4.8";
                   try {
                       if (getIntent() != null && getIntent().getData() != null) {
                           String q = getIntent().getData().getEncodedQuery();
                           if (q != null && !q.isEmpty()) {
-                              initialUrl = "file:///android_asset/index.html?v=4.5&" + q;
+                              initialUrl = "file:///android_asset/index.html?v=4.8&" + q;
                           }
                       }
                   } catch (Exception ignored) {}
                   webView.loadUrl(initialUrl);
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == REQUEST_PICK_LEGEND_BACKUP && resultCode == RESULT_OK && data != null && data.getData() != null) {
+                      final Uri uri = data.getData();
+                      new Thread(() -> {
+                          try (InputStream is = getContentResolver().openInputStream(uri)) {
+                              if (is == null) return;
+                              ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                              byte[] buf = new byte[4096];
+                              int n;
+                              int total = 0;
+                              while ((n = is.read(buf)) > 0 && total < 262144) {
+                                  baos.write(buf, 0, n);
+                                  total += n;
+                              }
+                              final String text = new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                              final String escaped = text
+                                      .replace("\\", "\\\\")
+                                      .replace("'", "\\'")
+                                      .replace("\r", "\\r")
+                                      .replace("\n", "\\n");
+                              if (staticWebView != null) {
+                                  staticWebView.post(() -> staticWebView.evaluateJavascript(
+                                          "if(typeof window.__onNativeLegendBackupFilePicked==='function'){window.__onNativeLegendBackupFilePicked('" + escaped + "');}",
+                                          null
+                                  ));
+                              }
+                          } catch (Exception ignored) {}
+                      }).start();
+                  }
               }
 
               @Override
@@ -1091,6 +1522,253 @@ jobs:
                           context.startActivity(ext);
                       } catch (Exception ignored) {}
                   }
+
+                  @JavascriptInterface
+                  public void vibrate(final long ms) {
+                      vibrateWithAmplitude(ms, 240);
+                  }
+
+                  private String vibrateWithAmplitude(final long ms, final int amp) {
+                      long dur = Math.max(30L, Math.min(250L, ms));
+                      int safeAmp = Math.max(120, Math.min(255, amp));
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              Vibrator vib = getModernVibrator(context);
+                              int useAmp = (vib != null && vib.hasAmplitudeControl()) ? safeAmp : VibrationEffect.DEFAULT_AMPLITUDE;
+                              VibrationEffect eff = VibrationEffect.createOneShot(dur, useAmp);
+                              return playNativeVibrationEffect(context, eff, dur);
+                          } else {
+                              Vibrator vib = getModernVibrator(context);
+                              if (vib != null && vib.hasVibrator()) {
+                                  vib.vibrate(dur);
+                                  return "vib";
+                              }
+                          }
+                      } catch (Exception e) {
+                          return performViewHapticFallback() ? "view" : "err:" + e.getClass().getSimpleName();
+                      }
+                      return performViewHapticFallback() ? "view" : "no_vib";
+                  }
+
+                  @JavascriptInterface
+                  public void vibratePattern(final String csv) {
+                      vibratePatternResult(csv, null);
+                  }
+
+                  private String vibratePatternResult(final String csv, final int[] pulseAmps) {
+                      if (csv == null || csv.trim().isEmpty()) {
+                          return vibrateWithAmplitude(40L, 200);
+                      }
+                      try {
+                          String[] parts = csv.split(",");
+                          long[] timings = new long[parts.length + 1];
+                          int[] amps = new int[parts.length + 1];
+                          timings[0] = 0L;
+                          amps[0] = 0;
+                          long total = 0L;
+                          for (int i = 0; i < parts.length; i++) {
+                              long v = Math.max(25L, Math.min(300L, Long.parseLong(parts[i].trim())));
+                              timings[i + 1] = v;
+                              total += v;
+                              boolean isOn = (i % 2 == 0);
+                              if (isOn) {
+                                  amps[i + 1] = (pulseAmps != null && i / 2 < pulseAmps.length) ? pulseAmps[i / 2] : 240;
+                              } else {
+                                  amps[i + 1] = 0;
+                              }
+                          }
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              Vibrator vib = getModernVibrator(context);
+                              VibrationEffect eff = (vib != null && vib.hasAmplitudeControl())
+                                      ? VibrationEffect.createWaveform(timings, amps, -1)
+                                      : VibrationEffect.createWaveform(timings, -1);
+                              return playNativeVibrationEffect(context, eff, Math.min(total, 260L));
+                          } else {
+                              Vibrator vib = getModernVibrator(context);
+                              if (vib != null && vib.hasVibrator()) {
+                                  vib.vibrate(timings, -1);
+                                  return "vib";
+                              }
+                          }
+                      } catch (Exception ignored) {
+                          return vibrateWithAmplitude(55L, 240);
+                      }
+                      return performViewHapticFallback() ? "view" : "no_vib";
+                  }
+
+                  @JavascriptInterface
+                  public void vibrateKind(final String kind) {
+                      vibrateKindResult(kind);
+                  }
+
+                  @JavascriptInterface
+                  public String vibrateKindResult(final String kind) {
+                      String k = (kind == null ? "light" : kind.trim().toLowerCase());
+                      if ("success".equals(k)) {
+                          return vibratePatternResult("42,55,68", new int[]{210, 255});
+                      } else if ("error".equals(k)) {
+                          return vibratePatternResult("58,45,58,45,72", new int[]{255, 255, 255});
+                      } else if ("heavy".equals(k)) {
+                          return vibrateWithAmplitude(95L, 255);
+                      } else if ("medium".equals(k)) {
+                          return vibrateWithAmplitude(62L, 240);
+                      } else {
+                          return vibrateWithAmplitude(40L, 200);
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void setAppIcon(final String iconId) {
+                      try {
+                          String clean = normalizeIconId(iconId);
+                          SharedPreferences prefs = context.getSharedPreferences(ICON_PREFS_NAME, Context.MODE_PRIVATE);
+                          String active = detectCurrentlyEnabledIconId(context);
+                          prefs.edit().putString(ICON_ACTIVE_KEY, active).putString(ICON_PENDING_KEY, clean).commit();
+                          updateTaskDescriptionIcon(clean);
+                      } catch (Exception ignored) {}
+                  }
+
+                  @JavascriptInterface
+                  public String getActiveAppIcon() {
+                      try {
+                          SharedPreferences prefs = context.getSharedPreferences(ICON_PREFS_NAME, Context.MODE_PRIVATE);
+                          String pending = prefs.getString(ICON_PENDING_KEY, "");
+                          if (pending != null && !pending.isEmpty()) return normalizeIconId(pending);
+                          return detectCurrentlyEnabledIconId(context);
+                      } catch (Exception ignored) {
+                          return "dark";
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public boolean saveLegendVaultNative(final String json) {
+                      if (json == null || json.isEmpty() || json.length() > 262144) return false;
+                      boolean saved = false;
+                      try {
+                          SharedPreferences prefs = context.getSharedPreferences(LEGEND_PREFS_NAME, Context.MODE_PRIVATE);
+                          prefs.edit().putString(LEGEND_PREF_KEY, json).commit();
+                          saved = true;
+                      } catch (Exception ignored) {}
+
+                      // Also mirror to public Downloads/DarkMusic/dark-music-legend.json so it survives full APK uninstall!
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              ContentResolver resolver = context.getContentResolver();
+                              Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                              Uri existingUri = null;
+                              String relPath = Environment.DIRECTORY_DOWNLOADS + "/DarkMusic/";
+                              try (Cursor cursor = resolver.query(
+                                      collection,
+                                      new String[]{MediaStore.Downloads._ID},
+                                      MediaStore.Downloads.DISPLAY_NAME + "=? AND " + MediaStore.Downloads.RELATIVE_PATH + "=?",
+                                      new String[]{LEGEND_BACKUP_FILENAME, relPath},
+                                      null
+                              )) {
+                                  if (cursor != null && cursor.moveToFirst()) {
+                                      long id = cursor.getLong(0);
+                                      existingUri = Uri.withAppendedPath(collection, String.valueOf(id));
+                                  }
+                              }
+                              Uri targetUri = existingUri;
+                              if (targetUri == null) {
+                                  ContentValues values = new ContentValues();
+                                  values.put(MediaStore.Downloads.DISPLAY_NAME, LEGEND_BACKUP_FILENAME);
+                                  values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                                  values.put(MediaStore.Downloads.RELATIVE_PATH, relPath);
+                                  targetUri = resolver.insert(collection, values);
+                              }
+                              if (targetUri != null) {
+                                  try (OutputStream os = resolver.openOutputStream(targetUri, "wt")) {
+                                      if (os != null) {
+                                          os.write(json.getBytes(StandardCharsets.UTF_8));
+                                          os.flush();
+                                          saved = true;
+                                      }
+                                  }
+                              }
+                          } else {
+                              File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                              File dir = new File(downloads, "DarkMusic");
+                              if (!dir.exists()) dir.mkdirs();
+                              File outFile = new File(dir, LEGEND_BACKUP_FILENAME);
+                              try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                                  fos.write(json.getBytes(StandardCharsets.UTF_8));
+                                  fos.flush();
+                                  saved = true;
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return saved;
+                  }
+
+                  @JavascriptInterface
+                  public String readLegendVaultNative() {
+                      try {
+                          SharedPreferences prefs = context.getSharedPreferences(LEGEND_PREFS_NAME, Context.MODE_PRIVATE);
+                          String fromPrefs = prefs.getString(LEGEND_PREF_KEY, "");
+                          if (fromPrefs != null && !fromPrefs.isEmpty()) {
+                              return fromPrefs;
+                          }
+                      } catch (Exception ignored) {}
+
+                      // Try reading persistent public Downloads/DarkMusic/dark-music-legend.json
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              ContentResolver resolver = context.getContentResolver();
+                              Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                              String relPath = Environment.DIRECTORY_DOWNLOADS + "/DarkMusic/";
+                              try (Cursor cursor = resolver.query(
+                                      collection,
+                                      new String[]{MediaStore.Downloads._ID},
+                                      MediaStore.Downloads.DISPLAY_NAME + "=? AND " + MediaStore.Downloads.RELATIVE_PATH + "=?",
+                                      new String[]{LEGEND_BACKUP_FILENAME, relPath},
+                                      null
+                              )) {
+                                  if (cursor != null && cursor.moveToFirst()) {
+                                      Uri fileUri = Uri.withAppendedPath(collection, String.valueOf(cursor.getLong(0)));
+                                      try (InputStream is = resolver.openInputStream(fileUri)) {
+                                          if (is != null) {
+                                              ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                              byte[] buf = new byte[4096];
+                                              int n;
+                                              while ((n = is.read(buf)) > 0) baos.write(buf, 0, n);
+                                              return new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                                          }
+                                      }
+                                  }
+                              }
+                          }
+                          File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                          File f = new File(new File(downloads, "DarkMusic"), LEGEND_BACKUP_FILENAME);
+                          if (f.exists() && f.canRead()) {
+                              try (FileInputStream fis = new FileInputStream(f)) {
+                                  ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                  byte[] buf = new byte[4096];
+                                  int n;
+                                  while ((n = fis.read(buf)) > 0) baos.write(buf, 0, n);
+                                  return new String(baos.toByteArray(), StandardCharsets.UTF_8);
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return "";
+                  }
+
+                  @JavascriptInterface
+                  public void pickLegendBackupFile() {
+                      if (staticActivity == null) return;
+                      staticActivity.runOnUiThread(() -> {
+                          try {
+                              Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                              intent.addCategory(Intent.CATEGORY_OPENABLE);
+                              intent.setType("*/*");
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  Uri initialUri = Uri.parse("content://com.android.externalstorage.documents/document/primary:Download%2FDarkMusic");
+                                  intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialUri);
+                              }
+                              staticActivity.startActivityForResult(intent, REQUEST_PICK_LEGEND_BACKUP);
+                          } catch (Exception ignored) {}
+                      });
+                  }
               }
 
               @Override
@@ -1117,5 +1795,5 @@ jobs:
       - name: Upload Dark Music APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DarkMusic-v4.5-APK
+          name: DarkMusic-v4.8-APK
           path: android-project/app/build/outputs/apk/debug/app-debug.apk
