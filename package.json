@@ -50,6 +50,12 @@
       "tracks/**/*",
       "electron/**/*"
     ],
+    "extraResources": [
+      {
+        "from": "icons",
+        "to": "icons"
+      }
+    ],
     "win": {
       "icon": "build/icon.ico",
       "target": [
