@@ -1708,17 +1708,17 @@ export function resolveHapticPattern(
   if (!enabled || isDesktop) return null;
   switch (kind) {
     case 'light':
-      return 22;
+      return 40;
     case 'medium':
-      return 36;
+      return 62;
     case 'heavy':
-      return 55;
+      return 95;
     case 'success':
-      return [22, 42, 34];
+      return [42, 55, 68];
     case 'error':
-      return [38, 36, 38, 36, 38];
+      return [58, 45, 58, 45, 72];
     default:
-      return 22;
+      return 40;
   }
 }
 

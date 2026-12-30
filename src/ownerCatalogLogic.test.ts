@@ -961,11 +961,11 @@ test('Playback speed clamping/formatting, haptics patterns, permanent Legend vau
   assert.equal(resolveHapticPattern('light', false), null);
   assert.equal(resolveHapticPattern('light', true, true), null);
   assert.equal(resolveHapticPattern('success', true, true), null);
-  assert.equal(resolveHapticPattern('light', true), 22);
-  assert.equal(resolveHapticPattern('medium', true), 36);
-  assert.equal(resolveHapticPattern('heavy', true), 55);
-  assert.deepEqual(resolveHapticPattern('success', true), [22, 42, 34]);
-  assert.deepEqual(resolveHapticPattern('error', true), [38, 36, 38, 36, 38]);
+  assert.equal(resolveHapticPattern('light', true), 40);
+  assert.equal(resolveHapticPattern('medium', true), 62);
+  assert.equal(resolveHapticPattern('heavy', true), 95);
+  assert.deepEqual(resolveHapticPattern('success', true), [42, 55, 68]);
+  assert.deepEqual(resolveHapticPattern('error', true), [58, 45, 58, 45, 72]);
 
   // Permanent Legend Vault monotonic merge preserves prior progress and never loses unlock
   const merged = mergePermanentLegendVault(
