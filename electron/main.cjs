@@ -5,21 +5,65 @@ const os = require('os');
 
 const ALLOWED_ICON_IDS = new Set(['dark', 'ps5', 'gta6', 'mono', 'newyear', 'light', 'legend']);
 
-function resolveSafeIconPath(iconId) {
+if (process.platform === 'win32') {
+  try {
+    app.setAppUserModelId('com.lokiq.darkmusic');
+  } catch {}
+}
+
+function getCandidateIconPaths(iconId) {
   const safeId = ALLOWED_ICON_IDS.has(String(iconId || '').toLowerCase()) ? String(iconId).toLowerCase() : 'dark';
-  const themedPath = path.join(__dirname, '..', 'icons', `icon-${safeId}.png`);
-  if (fs.existsSync(themedPath)) return themedPath;
-  const icoPath = path.join(__dirname, '..', 'build', 'icon.ico');
-  if (fs.existsSync(icoPath)) return icoPath;
+  const candidates = [];
+  if (process.resourcesPath) {
+    candidates.push(path.join(process.resourcesPath, 'icons', `icon-${safeId}.png`));
+    candidates.push(path.join(process.resourcesPath, 'icons', 'icon-dark.png'));
+  }
+  candidates.push(path.join(__dirname, '..', 'icons', `icon-${safeId}.png`));
+  candidates.push(path.join(__dirname, '..', 'icons', 'icon-dark.png'));
+  candidates.push(path.join(__dirname, '..', 'build', 'icon.ico'));
+  candidates.push(path.join(__dirname, '..', 'logo.png'));
+  return candidates;
+}
+
+function resolveSafeIconPath(iconId) {
+  for (const candidate of getCandidateIconPaths(iconId)) {
+    try {
+      if (candidate && fs.existsSync(candidate)) return candidate;
+    } catch {}
+  }
   return path.join(__dirname, '..', 'logo.png');
 }
 
+function createNativeIconFromId(iconId) {
+  for (const candidate of getCandidateIconPaths(iconId)) {
+    try {
+      if (!candidate || !fs.existsSync(candidate)) continue;
+      // Read buffer directly so Windows never fails loading PNGs from app.asar
+      const buf = fs.readFileSync(candidate);
+      let img = nativeImage.createFromBuffer(buf);
+      if (img.isEmpty()) {
+        img = nativeImage.createFromPath(candidate);
+      }
+      if (!img.isEmpty()) {
+        const size = img.getSize();
+        if (size.width > 256 || size.height > 256) {
+          img = img.resize({ width: 256, height: 256, quality: 'best' });
+        }
+        return img;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+let currentDesktopIconId = 'dark';
+
 function applyDesktopWindowIcon(iconId) {
   try {
-    const iconPath = resolveSafeIconPath(iconId);
-    if (!fs.existsSync(iconPath)) return false;
-    const img = nativeImage.createFromPath(iconPath);
-    if (img.isEmpty()) return false;
+    const safeId = ALLOWED_ICON_IDS.has(String(iconId || '').toLowerCase()) ? String(iconId).toLowerCase() : 'dark';
+    currentDesktopIconId = safeId;
+    const img = createNativeIconFromId(safeId);
+    if (!img || img.isEmpty()) return false;
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.setIcon(img);
     }
@@ -155,6 +199,9 @@ function createWindow() {
     }
   } catch {}
 
+  currentDesktopIconId = initialIconId;
+  const initialNativeIcon = createNativeIconFromId(initialIconId);
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -164,7 +211,7 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     title: 'Dark Music - Music App',
-    icon: resolveSafeIconPath(initialIconId),
+    icon: initialNativeIcon || resolveSafeIconPath(initialIconId),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -177,6 +224,7 @@ function createWindow() {
   mainWindow.webContents.setBackgroundThrottling(false);
 
   mainWindow.once('ready-to-show', () => {
+    applyDesktopWindowIcon(currentDesktopIconId);
     mainWindow.show();
     if (pendingDeepLinkUrl) {
       const urlToOpen = pendingDeepLinkUrl;
@@ -186,6 +234,7 @@ function createWindow() {
   });
 
   mainWindow.webContents.on('did-finish-load', () => {
+    applyDesktopWindowIcon(currentDesktopIconId);
     if (initialDeepLink && Object.keys(initialQuery).length === 0) {
       forwardDeepLinkToWindow(initialDeepLink);
     }
