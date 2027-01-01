@@ -609,19 +609,6 @@
       "isNew": false
     },
     {
-      "duration": "1:05",
-      "createdAt": 1792605048746,
-      "coverFile": "",
-      "albumId": "alb_1792604400709",
-      "title": "Прогулка по улице",
-      "filePath": "tracks/mc_ezdit/МС Ездить Прогулка по улице.mp3",
-      "isExplicit": true,
-      "id": "trk_1792605048746",
-      "artistId": "mc_ezdit",
-      "year": 2024,
-      "isNew": false
-    },
-    {
       "year": 2026,
       "title": "МАМА ПАПА",
       "isExplicit": true,
@@ -633,6 +620,19 @@
       "coverFile": "covers/alb_mamapapa.jpg",
       "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
       "createdAt": 1792597878782
+    },
+    {
+      "duration": "1:05",
+      "createdAt": 1792605048746,
+      "coverFile": "",
+      "albumId": "alb_1792604400709",
+      "title": "Прогулка по улице",
+      "filePath": "tracks/mc_ezdit/МС Ездить Прогулка по улице.mp3",
+      "isExplicit": true,
+      "id": "trk_1792605048746",
+      "artistId": "mc_ezdit",
+      "year": 2024,
+      "isNew": false
     },
     {
       "isExplicit": true,
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819448607
+  "updatedAt": 1798819449890
 }
