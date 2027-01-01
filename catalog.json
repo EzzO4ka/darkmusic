@@ -840,13 +840,13 @@
     "MCTEST"
   ],
   "systemPushBroadcast": {
-    "id": "push_1798580623062",
-    "title": "🎵 Dark Music — Новый релиз от МС ЕЗДИТЬ!",
-    "message": "Слушайте новый трек \"Дисковод\" резидентов лейбла в высоком качестве!",
+    "id": "push_1798838927985",
+    "title": "🎵 Dark Music — Новый новогодний релиз!",
+    "message": "Слушайте новый говнотрек от мс ездить нахуй. радуйтесь что вы житвете в росии ❤️",
     "imageFile": "logo.png",
     "active": true,
-    "createdAt": 1798580623062,
-    "updatedAt": 1798580623062
+    "createdAt": 1798838927985,
+    "updatedAt": 1798838927985
   },
   "tempBroadcast": {
     "id": "",
@@ -891,5 +891,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798838767401
+  "updatedAt": 1798838927985
 }
