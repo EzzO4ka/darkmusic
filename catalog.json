@@ -416,9 +416,22 @@
       "coverFile": "",
       "duration": "5:28",
       "year": 2026,
-      "isNew": true,
+      "isNew": false,
       "isExplicit": true,
       "createdAt": 1795088733118
+    },
+    {
+      "id": "trk_1794872432327",
+      "title": "МЄГАКАРУПЦИЯ",
+      "artistId": "mc_tymashenka",
+      "albumId": "alb_1794872394628",
+      "filePath": "tracks/mc_tymashenka/megacorupciya.mp3",
+      "coverFile": "",
+      "duration": "5:16",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1794872432327
     },
     {
       "id": "trk_1793566754812",
@@ -435,29 +448,15 @@
       "createdAt": 1793566754812
     },
     {
-      "id": "trk_1794872432327",
-      "title": "МЄГАКАРУПЦИЯ",
-      "artistId": "mc_tymashenka",
-      "albumId": "alb_1794872394628",
-      "filePath": "tracks/mc_tymashenka/megacorupciya.mp3",
-      "coverFile": "",
-      "duration": "5:16",
-      "year": 2026,
-      "isNew": false,
-      "isExplicit": true,
-      "createdAt": 1794872432327
-    },
-    {
       "id": "trk_1794211260337",
       "title": "Кто пчелок уважает",
       "artistId": "art_ms_dolboeb_1794211002271",
-      "featArtistId": "",
       "albumId": "alb_1794211260336",
       "filePath": "tracks/mc_dolboeb/lv_0_20261109104108.mp3",
       "coverFile": "covers/alb_pchelka.jpg",
       "duration": "12:16",
       "year": 2026,
-      "isNew": true,
+      "isNew": false,
       "isExplicit": false,
       "createdAt": 1794211260337
     },
@@ -840,13 +839,13 @@
     "MCTEST"
   ],
   "systemPushBroadcast": {
-    "id": "push_1798838927985",
+    "id": "push_1798838961754",
     "title": "🎵 Dark Music — Новый новогодний релиз!",
     "message": "Слушайте новый говнотрек от мс ездить нахуй. радуйтесь что вы житвете в росии ❤️",
     "imageFile": "logo.png",
     "active": true,
-    "createdAt": 1798838927985,
-    "updatedAt": 1798838927985
+    "createdAt": 1798838961754,
+    "updatedAt": 1798838961754
   },
   "tempBroadcast": {
     "id": "",
@@ -891,5 +890,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798838927985
+  "updatedAt": 1798839290534
 }
