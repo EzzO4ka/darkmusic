@@ -439,18 +439,17 @@
       "createdAt": 1794211260337
     },
     {
-      "id": "trk_1794062482767",
-      "title": "115 причин не ехать в Выборг",
-      "artistId": "mc_ezdit",
-      "albumId": "alb_1794065945442",
-      "filePath": "tracks/mc_ezdit/Untitled-Bounce.mp3",
-      "coverFile": "covers/Ночная операция отклонена.png",
-      "duration": "2:27",
       "year": 2026,
-      "isNew": false,
+      "title": "МАМА ПАПА",
       "isExplicit": true,
-      "createdAt": 1794062482768,
-      "featArtistId": ""
+      "duration": "2:55",
+      "albumId": "",
+      "isNew": false,
+      "id": "trk_1792597878782",
+      "artistId": "mc_ezdit",
+      "coverFile": "covers/alb_mamapapa.jpg",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
+      "createdAt": 1792597878782
     },
     {
       "id": "trk_1792613045145",
@@ -583,17 +582,18 @@
       "coverFile": ""
     },
     {
-      "year": 2026,
-      "title": "МАМА ПАПА",
-      "isExplicit": true,
-      "duration": "2:55",
-      "albumId": "",
-      "isNew": false,
-      "id": "trk_1792597878782",
+      "id": "trk_1794062482767",
+      "title": "115 причин не ехать в Выборг",
       "artistId": "mc_ezdit",
-      "coverFile": "covers/alb_mamapapa.jpg",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
-      "createdAt": 1792597878782
+      "albumId": "alb_1794065945442",
+      "filePath": "tracks/mc_ezdit/Untitled-Bounce.mp3",
+      "coverFile": "covers/Ночная операция отклонена.png",
+      "duration": "2:27",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1794062482768,
+      "featArtistId": ""
     },
     {
       "isNew": false,
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819451717
+  "updatedAt": 1798819452563
 }
