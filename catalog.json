@@ -393,7 +393,7 @@
       "coverFile": "",
       "duration": "5:28",
       "year": 2026,
-      "isNew": true,
+      "isNew": false,
       "isExplicit": true,
       "createdAt": 1795088733118
     },
@@ -868,5 +868,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798580823638
+  "updatedAt": 1798819419500
 }
