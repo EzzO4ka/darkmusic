@@ -398,18 +398,17 @@
       "createdAt": 1795088733118
     },
     {
-      "id": "trk_1793566754812",
-      "title": "Лирика Житухи",
-      "artistId": "mc_ezdit",
-      "featArtistId": "mc_geich",
-      "albumId": "alb_1793566754812",
-      "filePath": "tracks/mc_ezdit/ЛИРИКА ЖИТУХИ.MP3",
-      "coverFile": "",
-      "duration": "2:57",
       "year": 2026,
-      "isNew": false,
+      "title": "МАМА ПАПА",
       "isExplicit": true,
-      "createdAt": 1793566754812
+      "duration": "2:55",
+      "albumId": "",
+      "isNew": false,
+      "id": "trk_1792597878782",
+      "artistId": "mc_ezdit",
+      "coverFile": "covers/alb_mamapapa.jpg",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
+      "createdAt": 1792597878782
     },
     {
       "id": "trk_1794872432327",
@@ -439,17 +438,18 @@
       "createdAt": 1794211260337
     },
     {
-      "year": 2026,
-      "title": "МАМА ПАПА",
-      "isExplicit": true,
-      "duration": "2:55",
-      "albumId": "",
-      "isNew": false,
-      "id": "trk_1792597878782",
+      "id": "trk_1793566754812",
+      "title": "Лирика Житухи",
       "artistId": "mc_ezdit",
-      "coverFile": "covers/alb_mamapapa.jpg",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
-      "createdAt": 1792597878782
+      "featArtistId": "mc_geich",
+      "albumId": "alb_1793566754812",
+      "filePath": "tracks/mc_ezdit/ЛИРИКА ЖИТУХИ.MP3",
+      "coverFile": "",
+      "duration": "2:57",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1793566754812
     },
     {
       "id": "trk_1792613045145",
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819452563
+  "updatedAt": 1798819453712
 }
