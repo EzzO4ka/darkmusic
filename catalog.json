@@ -674,19 +674,6 @@
       "id": "trk_1792604659532"
     },
     {
-      "isNew": false,
-      "albumId": "alb_1792604400709",
-      "artistId": "mc_ezdit",
-      "createdAt": 1792604538770,
-      "filePath": "tracks/mc_ezdit/МС Ездить Кто в говнище....mp3",
-      "isExplicit": true,
-      "coverFile": "",
-      "id": "trk_1792604538770",
-      "year": 2024,
-      "duration": "1:05",
-      "title": "Кто в говнище"
-    },
-    {
       "year": 2026,
       "title": "МАМА ПАПА",
       "isExplicit": true,
@@ -698,6 +685,19 @@
       "coverFile": "covers/alb_mamapapa.jpg",
       "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
       "createdAt": 1792597878782
+    },
+    {
+      "isNew": false,
+      "albumId": "alb_1792604400709",
+      "artistId": "mc_ezdit",
+      "createdAt": 1792604538770,
+      "filePath": "tracks/mc_ezdit/МС Ездить Кто в говнище....mp3",
+      "isExplicit": true,
+      "coverFile": "",
+      "id": "trk_1792604538770",
+      "year": 2024,
+      "duration": "1:05",
+      "title": "Кто в говнище"
     },
     {
       "title": "Шляпка гриба",
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819428691
+  "updatedAt": 1798819444378
 }
