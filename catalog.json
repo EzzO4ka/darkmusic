@@ -583,6 +583,19 @@
       "coverFile": ""
     },
     {
+      "year": 2026,
+      "title": "МАМА ПАПА",
+      "isExplicit": true,
+      "duration": "2:55",
+      "albumId": "",
+      "isNew": false,
+      "id": "trk_1792597878782",
+      "artistId": "mc_ezdit",
+      "coverFile": "covers/alb_mamapapa.jpg",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
+      "createdAt": 1792597878782
+    },
+    {
       "isNew": false,
       "duration": "1:05",
       "year": 2024,
@@ -607,19 +620,6 @@
       "duration": "1:05",
       "year": 2024,
       "isNew": false
-    },
-    {
-      "year": 2026,
-      "title": "МАМА ПАПА",
-      "isExplicit": true,
-      "duration": "2:55",
-      "albumId": "",
-      "isNew": false,
-      "id": "trk_1792597878782",
-      "artistId": "mc_ezdit",
-      "coverFile": "covers/alb_mamapapa.jpg",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
-      "createdAt": 1792597878782
     },
     {
       "duration": "1:05",
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819449890
+  "updatedAt": 1798819451717
 }
