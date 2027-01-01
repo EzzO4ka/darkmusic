@@ -661,19 +661,6 @@
       "duration": "1:05"
     },
     {
-      "isNew": false,
-      "duration": "1:13",
-      "year": 2024,
-      "isExplicit": true,
-      "filePath": "tracks/mc_ezdit/МС Ездить Ленин наш батюшка (Каломенская).mp3",
-      "createdAt": 1792604659532,
-      "artistId": "mc_ezdit",
-      "coverFile": "",
-      "title": "Ленин наш батюшка (Коломенская)",
-      "albumId": "alb_1792604400709",
-      "id": "trk_1792604659532"
-    },
-    {
       "year": 2026,
       "title": "МАМА ПАПА",
       "isExplicit": true,
@@ -685,6 +672,19 @@
       "coverFile": "covers/alb_mamapapa.jpg",
       "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
       "createdAt": 1792597878782
+    },
+    {
+      "isNew": false,
+      "duration": "1:13",
+      "year": 2024,
+      "isExplicit": true,
+      "filePath": "tracks/mc_ezdit/МС Ездить Ленин наш батюшка (Каломенская).mp3",
+      "createdAt": 1792604659532,
+      "artistId": "mc_ezdit",
+      "coverFile": "",
+      "title": "Ленин наш батюшка (Коломенская)",
+      "albumId": "alb_1792604400709",
+      "id": "trk_1792604659532"
     },
     {
       "isNew": false,
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819444378
+  "updatedAt": 1798819445600
 }
