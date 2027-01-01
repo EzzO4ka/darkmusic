@@ -648,19 +648,6 @@
       "coverFile": ""
     },
     {
-      "isExplicit": false,
-      "id": "trk_1792604765920",
-      "coverFile": "",
-      "filePath": "tracks/mc_ezdit/МС Ездить Мёртвый Туолет.mp3",
-      "createdAt": 1792604765920,
-      "isNew": false,
-      "artistId": "mc_ezdit",
-      "year": 2024,
-      "title": "Мёртвый Туолет",
-      "albumId": "alb_1792604400709",
-      "duration": "1:05"
-    },
-    {
       "year": 2026,
       "title": "МАМА ПАПА",
       "isExplicit": true,
@@ -672,6 +659,19 @@
       "coverFile": "covers/alb_mamapapa.jpg",
       "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
       "createdAt": 1792597878782
+    },
+    {
+      "isExplicit": false,
+      "id": "trk_1792604765920",
+      "coverFile": "",
+      "filePath": "tracks/mc_ezdit/МС Ездить Мёртвый Туолет.mp3",
+      "createdAt": 1792604765920,
+      "isNew": false,
+      "artistId": "mc_ezdit",
+      "year": 2024,
+      "title": "Мёртвый Туолет",
+      "albumId": "alb_1792604400709",
+      "duration": "1:05"
     },
     {
       "isNew": false,
@@ -869,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819445600
+  "updatedAt": 1798819446335
 }
