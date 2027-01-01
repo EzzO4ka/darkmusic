@@ -447,9 +447,10 @@
       "coverFile": "covers/Ночная операция отклонена.png",
       "duration": "2:27",
       "year": 2026,
-      "isNew": true,
+      "isNew": false,
       "isExplicit": true,
-      "createdAt": 1794062482768
+      "createdAt": 1794062482768,
+      "featArtistId": ""
     },
     {
       "id": "trk_1792613045145",
@@ -868,5 +869,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819419500
+  "updatedAt": 1798819428691
 }
