@@ -226,6 +226,16 @@
   ],
   "customAlbums": [
     {
+      "id": "alb_1798838745149",
+      "title": "2027",
+      "artistId": "mc_ezdit",
+      "type": "АЛЬБОМ",
+      "year": 2027,
+      "coverFile": "covers/alb_release_1798838718708.jpg",
+      "gradient": "from-sky-600 via-blue-950 to-zinc-950",
+      "isExplicit": true
+    },
+    {
       "id": "alb_1798580506640",
       "title": "Дисковод",
       "artistId": "mc_ezdit",
@@ -343,6 +353,19 @@
   ],
   "customTracks": [
     {
+      "id": "trk_1798838767401",
+      "title": "2027",
+      "artistId": "mc_ezdit",
+      "albumId": "alb_1798838745149",
+      "filePath": "tracks/mc_ezdit/2027.MP3",
+      "coverFile": "",
+      "duration": "2:36",
+      "year": 2026,
+      "isNew": true,
+      "isExplicit": true,
+      "createdAt": 1798838767401
+    },
+    {
       "id": "trk_1798580526240",
       "title": "Дисковод",
       "artistId": "mc_ezdit",
@@ -393,22 +416,23 @@
       "coverFile": "",
       "duration": "5:28",
       "year": 2026,
-      "isNew": false,
+      "isNew": true,
       "isExplicit": true,
       "createdAt": 1795088733118
     },
     {
-      "year": 2026,
-      "title": "МАМА ПАПА",
-      "isExplicit": true,
-      "duration": "2:55",
-      "albumId": "",
-      "isNew": false,
-      "id": "trk_1792597878782",
+      "id": "trk_1793566754812",
+      "title": "Лирика Житухи",
       "artistId": "mc_ezdit",
-      "coverFile": "covers/alb_mamapapa.jpg",
-      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
-      "createdAt": 1792597878782
+      "featArtistId": "mc_geich",
+      "albumId": "alb_1793566754812",
+      "filePath": "tracks/mc_ezdit/ЛИРИКА ЖИТУХИ.MP3",
+      "coverFile": "",
+      "duration": "2:57",
+      "year": 2026,
+      "isNew": false,
+      "isExplicit": true,
+      "createdAt": 1793566754812
     },
     {
       "id": "trk_1794872432327",
@@ -438,18 +462,17 @@
       "createdAt": 1794211260337
     },
     {
-      "id": "trk_1793566754812",
-      "title": "Лирика Житухи",
+      "id": "trk_1794062482767",
+      "title": "115 причин не ехать в Выборг",
       "artistId": "mc_ezdit",
-      "featArtistId": "mc_geich",
-      "albumId": "alb_1793566754812",
-      "filePath": "tracks/mc_ezdit/ЛИРИКА ЖИТУХИ.MP3",
-      "coverFile": "",
-      "duration": "2:57",
+      "albumId": "alb_1794065945442",
+      "filePath": "tracks/mc_ezdit/Untitled-Bounce.mp3",
+      "coverFile": "covers/Ночная операция отклонена.png",
+      "duration": "2:27",
       "year": 2026,
-      "isNew": false,
+      "isNew": true,
       "isExplicit": true,
-      "createdAt": 1793566754812
+      "createdAt": 1794062482768
     },
     {
       "id": "trk_1792613045145",
@@ -582,20 +605,6 @@
       "coverFile": ""
     },
     {
-      "id": "trk_1794062482767",
-      "title": "115 причин не ехать в Выборг",
-      "artistId": "mc_ezdit",
-      "albumId": "alb_1794065945442",
-      "filePath": "tracks/mc_ezdit/Untitled-Bounce.mp3",
-      "coverFile": "covers/Ночная операция отклонена.png",
-      "duration": "2:27",
-      "year": 2026,
-      "isNew": false,
-      "isExplicit": true,
-      "createdAt": 1794062482768,
-      "featArtistId": ""
-    },
-    {
       "isNew": false,
       "duration": "1:05",
       "year": 2024,
@@ -698,6 +707,19 @@
       "year": 2024,
       "duration": "1:05",
       "title": "Кто в говнище"
+    },
+    {
+      "year": 2026,
+      "title": "МАМА ПАПА",
+      "isExplicit": true,
+      "duration": "2:55",
+      "albumId": "",
+      "isNew": false,
+      "id": "trk_1792597878782",
+      "artistId": "mc_ezdit",
+      "coverFile": "covers/alb_mamapapa.jpg",
+      "filePath": "tracks/mc_ezdit/МС ЕЗДИТЬ - МАМА ПАПА.MP3",
+      "createdAt": 1792597878782
     },
     {
       "title": "Шляпка гриба",
@@ -869,5 +891,5 @@
     "active": true,
     "updatedAt": 1797600000000
   },
-  "updatedAt": 1798819467308
+  "updatedAt": 1798838767401
 }
